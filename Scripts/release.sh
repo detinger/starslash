@@ -67,18 +67,18 @@ trap 'rm -f "$NOTES_FILE"' EXIT
   cat <<EOF
 ## Install
 
-1. Download **$PRODUCT-$VERSION.dmg** below, open it and drag $PRODUCT to Applications.
+1. Download **${PRODUCT}-${VERSION}.dmg** below, open it and drag ${PRODUCT} to Applications.
 2. The first time, macOS doesn't open it, because the app isn't notarized by Apple yet: choose
    **Done**, open **System Settings ▸ Privacy & Security**, click **Open Anyway** next to
-   “$PRODUCT” was blocked, and confirm. Only once: updates from inside the app open without it.
-3. Have $PRODUCT already? It updates itself: click **Update to $VERSION** in its status bar, or
-   choose $PRODUCT ▸ Check for Updates….
+   “${PRODUCT}” was blocked, and confirm. Only once: updates from inside the app open without it.
+3. Have ${PRODUCT} already? It updates itself: click **Update to ${VERSION}** in its status bar, or
+   choose ${PRODUCT} ▸ Check for Updates….
 
 macOS 15 or later, on a Mac with Apple Silicon. Export to PDF, Word and HTML needs Pandoc (and
 LaTeX for PDF); the Export pane says what is missing, with the command to copy. More in the
-README: [Install](https://github.com/$REPO#install).
+README: [Install](https://github.com/${REPO}#install).
 
-\`$PRODUCT-$VERSION.dmg.sha256\` is the disk image's SHA-256; \`.sig\` is the signature the app
+\`${PRODUCT}-${VERSION}.dmg.sha256\` is the disk image's SHA-256; \`.sig\` is the signature the app
 checks before it installs an update.
 EOF
 } > "$NOTES_FILE"
