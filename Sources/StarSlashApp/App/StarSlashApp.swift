@@ -171,6 +171,8 @@ struct WorkspaceCommands: Commands {
     var body: some Commands {
         CommandGroup(replacing: .appInfo) {
             Button("About \(Branding.productName)") { openWindow(id: "about") }
+            Divider()
+            Button("Install Command Line Tool…") { CommandLineToolActions.show() }
         }
         // Settings is a tab of the main window (SettingsPage), not a window of its own.
         CommandGroup(replacing: .appSettings) {

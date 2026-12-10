@@ -631,8 +631,12 @@ that contains the CLI. Headless export does not launch the GUI. Exit codes are l
 `starslash --help`. Paths with spaces, quotes, Unicode and leading hyphens are part of the P0
 test set.
 
-To put the command on your PATH: `Scripts/install-cli.sh` (creates
-`~/.local/bin/starslash`), remove it with `Scripts/install-cli.sh --uninstall`.
+To put the command on your PATH: **StarSlash ▸ Install Command Line Tool…** in the app. It links
+`~/.local/bin/starslash` to the tool inside the app (no administrator password), says whether a
+new Terminal window will find it (and, if not, the line for `~/.zprofile`, with a Copy button),
+and removes the link again from the same menu item. It never replaces a different program of
+that name. From the repository, `Scripts/install-cli.sh` does the same (`--uninstall` removes
+it). The app's own terminals have the command without installing it.
 
 ## Export and styles
 
