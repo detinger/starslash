@@ -805,6 +805,7 @@ private struct StatusBar: View {
                 }
                 Spacer()
             }
+            UpdateStatusItem()
             Button { model.showBottomPanel.toggle() } label: {
                 Image(systemName: model.panelPosition == .right ? "rectangle.righthalf.inset.filled" : "rectangle.bottomthird.inset.filled")
             }

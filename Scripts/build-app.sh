@@ -9,6 +9,8 @@
 #   BUILD_NUMBER   CFBundleVersion (default: git commit count, else 1)
 #   SIGN_IDENTITY  codesign identity (default: "-" = ad hoc). Developer ID signing and
 #                  notarization are a later (P5) step and are NOT performed by this script.
+#   CHECK_BUNDLE_ID  only for checks: builds a copy with this identifier, so its defaults stay
+#                  apart from the app's (default: Branding.bundleIdentifier)
 #
 # Output: build/StarSlash.app (rebuilt from scratch on every run; the script is idempotent).
 #
@@ -31,7 +33,7 @@ for arg in "$@"; do
   case "$arg" in
     --debug) CONFIGURATION=debug ;;
     --skip-sign) SIGN=0 ;;
-    -h|--help) sed -n '2,20p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,22p' "$0"; exit 0 ;;
     *) echo "error: unknown option $arg" >&2; exit 2 ;;
   esac
 done
@@ -52,7 +54,7 @@ branding_value() {
 }
 PRODUCT_NAME="$(branding_value productName)"
 CLI_NAME="$(branding_value cliName)"
-BUNDLE_ID="$(branding_value bundleIdentifier)"
+BUNDLE_ID="${CHECK_BUNDLE_ID:-$(branding_value bundleIdentifier)}"
 for v in "$PRODUCT_NAME" "$CLI_NAME" "$BUNDLE_ID"; do
   [[ "$v" =~ ^[A-Za-z0-9.-]+$ ]] || { echo "error: unexpected characters in branding value '$v'" >&2; exit 1; }
 done

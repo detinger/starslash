@@ -137,6 +137,9 @@ public enum SettingsCatalog {
         .init("terminal.newTerminals", "Layout", "New terminals",
               "Where New Terminal opens one: in the panel, or as an editor tab.",
               .choice(["panel", "editor"]), .text("panel")),
+        .init("updates.checkAutomatically", "Updates", "Check for updates automatically",
+              "Once a day, asks GitHub whether there is a newer release; a new one shows “Update to …” in the status bar.",
+              .bool, .bool(true)),
     ]
 
     public static func definition(_ key: String) -> SettingDefinition? { byKey[key] }

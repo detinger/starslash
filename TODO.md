@@ -46,8 +46,26 @@ HTML (the web view), Git, the terminal (Ghostty is in the app).
       package (from LaTeX's log), and so do mdx.lua's warnings; `starslash doctor` prints the
       commands. Nothing is installed by the app. Checked in the app with the debug switch
       `STARSLASH_DEBUG_MISSING_TOOLS`; by hand: a Mac without Pandoc or LaTeX.
-- [ ] Later, to decide: a Developer ID signature and notarization (an Apple Developer account),
-      so the first open needs no detour; a universal build (Intel Macs); Pandoc in the app
+- [x] Releases on GitHub, done 2026-12-10 (ADR 0012): `Scripts/release.sh VERSION` builds,
+      makes and signs the disk image and publishes release `vVERSION` (disk image, `.sha256`,
+      `.sig`, install steps in its text); the README links to the latest one and has Install,
+      Updates and Uninstall, with the Open Anyway step.
+- [x] Updates in the app, done 2026-12-10 (ADR 0012): a daily check of the latest release
+      (Settings ▸ Updates, StarSlash ▸ Check for Updates…), **Update to …** in the status bar,
+      download, Ed25519 signature check against `Branding.updatePublicKey` (key in the
+      developer's keychain, `Scripts/update-signing.sh`), the same bundle identifier and version,
+      `codesign --verify`, and the swap when the app quits (**Restart to Update** reopens it).
+      Checked end to end with test copies (0.0.8 → 0.0.9 from a local feed; a wrongly signed
+      image refused). Not yet checked: a real release from GitHub (the repository is private,
+      so the API answers "not found" until it is public).
+- [x] StarSlash ▸ Install Command Line Tool…, done 2026-12-10: `~/.local/bin/starslash` from
+      the app, the PATH line for `~/.zprofile` when the shell doesn't look there.
+- [x] Bundle identifier `io.github.detinger.starslash`, done 2026-12-10 (ADR 0011), with the
+      earlier defaults copied once.
+- [ ] **Planned, to think about:** a Developer ID signature and notarization (Apple Developer
+      Program, US$99 a year), so the first open needs no Open Anyway; `build-app.sh` takes
+      `SIGN_IDENTITY` already, notarization (`notarytool`, stapling) isn't scripted yet.
+- [ ] Later, to decide: a universal build (Intel Macs); Pandoc in the app
       (GPL-2.0-or-later, shipped beside the app's own code with its licence and source; about
       290 MB, 50–60 MB zipped); PDF without LaTeX through the web view and the style's
       `style.css` when no LaTeX is installed (LaTeX stays when it is).

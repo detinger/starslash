@@ -13,7 +13,14 @@
   <img alt="macOS 15+" src="https://img.shields.io/badge/macOS-15%2B-000000?logo=apple&logoColor=white">
   <img alt="Apple Silicon" src="https://img.shields.io/badge/Apple%20Silicon-arm64-555555">
   <img alt="Swift 6" src="https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white">
-  <img alt="Status: Phase 0" src="https://img.shields.io/badge/status-phase%200%20%C2%B7%20not%20released-orange">
+  <img alt="Status: Phase 0, early releases" src="https://img.shields.io/badge/status-phase%200%20%C2%B7%20early%20releases-orange">
+  <a href="https://github.com/detinger/starslash/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/detinger/starslash?label=release"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/detinger/starslash/releases/latest"><b>Download the latest release</b></a>
+  ·
+  <a href="#install">How to install</a>
 </p>
 
 <p align="center">
@@ -44,6 +51,48 @@
 - **Keyboard first.** A command palette, VS Code-style shortcuts, every shortcut rebindable.
 - **A command-line tool.** `starslash` opens files and folders in the app and exports without it.
 
+## Install
+
+**[Download the latest StarSlash](https://github.com/detinger/starslash/releases/latest)**: the
+file `StarSlash-<version>.dmg` under **Assets** (the release's title is the version). StarSlash
+needs macOS 15 or later on a Mac with Apple Silicon.
+
+1. Open the disk image and drag **StarSlash** onto **Applications**. Then eject the disk image.
+2. Open StarSlash from Applications. **The first time, macOS stops it** (“Apple could not verify
+   ‘StarSlash’ is free of malware…”), because the app isn't notarized by Apple yet. Choose
+   **Done** (not Move to Trash), then:
+   - open **System Settings ▸ Privacy & Security** and scroll down to **Security**;
+   - click **Open Anyway** next to “‘StarSlash’ was blocked to protect your Mac”, confirm with
+     your password or Touch ID, and choose **Open Anyway** once more.
+
+   This is needed once. Updates installed from inside the app open without it. (In Terminal,
+   `xattr -dr com.apple.quarantine /Applications/StarSlash.app` does the same.)
+3. **For export to PDF, Word and HTML** (optional): Pandoc, and LaTeX for PDF, installed with
+   Homebrew (see [Requirements](#requirements)). The Export pane says what your Mac is missing,
+   with the command to copy. Editing, the preview, slides and the terminal need nothing else.
+4. **The `starslash` command** (optional): StarSlash ▸ **Install Command Line Tool…** (see
+   [CLI](#cli)).
+5. **Your own export styles** (optional): the app has nine styles built in. Settings ▸ Export ▸
+   **Choose Folder…** picks a folder of your own; one with a built-in style's name replaces it
+   (see [Export and styles](#export-and-styles)).
+
+### Updates
+
+StarSlash looks for a new release here once a day (Settings ▸ Updates; StarSlash ▸ **Check for
+Updates…** looks at once). When there is one, **Update to x.y.z** appears at the right of the
+status bar. Click it: the app downloads the release, checks that it is signed with StarSlash's
+key and is the same app, and the label becomes **Restart to Update**. Click that, or just quit
+when it suits you: the new version takes the old one's place, and your settings, folders and
+documents stay as they were. The check is one request to GitHub, with nothing about you or your
+documents in it. An app that can't replace itself (running from the disk image, or from a folder
+you can't write to) says so in the status bar and offers the release page instead.
+
+### Uninstall
+
+Quit StarSlash; if you installed the command, remove it first (StarSlash ▸ Install Command Line
+Tool… ▸ Uninstall). Drag the app to the Trash. Its settings, recovery copies and styles folder
+are in `~/Library/Application Support/StarSlash`: delete that folder to remove them too.
+
 ## Tech stack
 
 | Area | Built with |
@@ -69,7 +118,9 @@ see [docs/P0-STATUS.md](docs/P0-STATUS.md) for the per-item status. In particula
   ([0005](docs/decisions/0005-terminal.md)); the hand checks (input methods, mouse selection, a
   long interactive agent session) are still open.
 - Cross-device iCloud conflict behaviour (two Macs) is unverified.
-- The DMG is ad hoc signed for local testing. Developer ID signing and notarization are P5 work.
+- Releases ([latest](https://github.com/detinger/starslash/releases/latest)) are signed ad hoc,
+  not notarized, so the first open needs Open Anyway ([Install](#install)). A Developer ID
+  signature and notarization are planned ([TODO](TODO.md)).
 
 StarSlash is the official name ([0006](docs/decisions/0006-official-name.md)). The name, the CLI
 name `starslash` and the bundle identifier are defined once in
@@ -113,6 +164,8 @@ swift test                       # unit tests (StarSlashCoreTests)
 |---|---|
 | `Scripts/build-app.sh [--debug] [--skip-sign]` | Release build (`swift build -c release --arch arm64`) of both executables, assembles `build/StarSlash.app`, ad hoc signs it with the hardened runtime and verifies it. `SCRATCH_PATH` selects the SwiftPM build directory (default `.build`); `VERSION` and `BUILD_NUMBER` override the version. Re-running replaces the bundle. |
 | `Scripts/make-dmg.sh [--build]` | Creates `build/StarSlash-<version>.dmg` (UDZO, volume "StarSlash") with the app and an `/Applications` link, runs `hdiutil verify` and prints the SHA-256. |
+| `Scripts/release.sh VERSION [--notes FILE]` | Builds the app and the disk image for `VERSION`, signs the image for updates and publishes GitHub release `vVERSION` with the image, `.sha256` and `.sig` (see Releasing below). |
+| `Scripts/update-signing.sh create\|export\|import\|public-key\|sign\|verify` | The Ed25519 key updates are signed with, kept in the login keychain; `sign FILE` writes `FILE.sig`. |
 | `Scripts/install-cli.sh [--app PATH] [--prefix DIR]` | Optional: symlinks `~/.local/bin/starslash` (or `DIR/bin/starslash`) to `StarSlash.app/Contents/Helpers/starslash`. Never uses sudo and never replaces an existing different command. `--uninstall` removes the link. |
 | `Scripts/make-icon.sh [edge-hex]` | Rebuilds `StarSlash-icon.png` (1024 px master) and `StarSlash.icns` from `StarSlash-icon.svg`, rendering with Quick Look and rasterising each size with Apple's continuous-corner tile. The SVG must be drawn on the macOS icon grid (824/1024 tile, 22.5 % corner radius): macOS 26+ shows an `.icns` full size only when its outline matches that shape, otherwise it puts the art on a gray plate. Even then 16 and 32 px get the plate, as for every `.icns` app; only an Icon Composer icon in `Assets.car` avoids it. Original artwork: `Artwork/original/`. |
 | `Scripts/fetch-preview-assets.sh` | Re-downloads the pinned KaTeX and Mermaid builds into `Resources/Preview/vendor/` and rewrites `Resources/Preview/ASSETS.lock` (versions and SHA-256). Needs `npm`; run only when deliberately updating those assets. |
@@ -132,8 +185,25 @@ The CLI lives in `Helpers/`, not `MacOS/`, because `StarSlash` and `starslash` c
 one folder on a case-insensitive volume.
 
 To use the built app: `open build/StarSlash.app`, or drag it from the DMG to Applications.
-Because it is ad hoc signed, a copy downloaded from elsewhere is blocked by Gatekeeper; that is
-expected until P5.
+Because it is ad hoc signed, a downloaded copy is stopped by Gatekeeper the first time: see
+[Install](#install) for Open Anyway.
+
+### Releasing
+
+Releases are on this repository's [Releases page](https://github.com/detinger/starslash/releases);
+the app updates itself from them ([0012](docs/decisions/0012-releases-and-updates.md)).
+
+1. **The update signing key**, once per Mac that publishes. On the first:
+   `Scripts/update-signing.sh create` keeps a new key in the login keychain and prints its public
+   key, which goes in `Branding.updatePublicKey` (in the release, so installed copies can check
+   the next one). To publish from another Mac: `Scripts/update-signing.sh export` here,
+   `Scripts/update-signing.sh import` there. Keep a copy somewhere safe: without the key,
+   installed copies can't take updates.
+2. **GitHub's command-line tool**, once: `brew install gh`, then `gh auth login`.
+3. **A release**, from a clean `main` that is pushed: `Scripts/release.sh 0.2.0` (with
+   `--notes notes.md` for what's new). It builds the app, makes and signs the disk image, and
+   creates release `v0.2.0` with `StarSlash-0.2.0.dmg`, its `.sha256` and its `.sig`. Installed
+   copies offer it within a day.
 
 **Keep the repository outside synced folders** (it lives in `~/Developer/starslash`; share it
 between Macs through git, not iCloud). If it is cloned into iCloud Drive (e.g. `~/Documents` with

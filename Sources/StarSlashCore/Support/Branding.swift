@@ -12,6 +12,11 @@ public enum Branding {
     public static let bundleIdentifier = "io.github.detinger.starslash"
     /// Identifiers the app had before; their defaults are copied once (`DefaultsMigration`).
     public static let earlierBundleIdentifiers = ["local.provisional.starslash"]
+    /// The GitHub repository whose releases are the app's downloads and updates (ADR 0012).
+    public static let releasesRepository = "detinger/starslash"
+    /// Ed25519 public key (base64) of the key updates are signed with; its private key is in the
+    /// developer's keychain (Scripts/update-signing.sh). Empty: the app installs no update.
+    public static let updatePublicKey = ""
     public static let projectConfigDirectoryName = ".starslash"
     public static let supportDirectoryName = "StarSlash"
     public static let iconAccessibilityLabel = "StarSlash"

@@ -103,6 +103,34 @@ public enum ProcessRunner {
 
     // MARK: - Spawning
 
+    /// Starts a process that outlives this one (an update's swap after the app quits): its own
+    /// session, standard input and output on /dev/null, nothing waited for. Still an argument
+    /// array, never a command line.
+    public static func startDetached(executable: URL, arguments: [String]) throws {
+        var actions: posix_spawn_file_actions_t?
+        posix_spawn_file_actions_init(&actions)
+        defer { posix_spawn_file_actions_destroy(&actions) }
+        posix_spawn_file_actions_addopen(&actions, 0, "/dev/null", O_RDONLY, 0)
+        posix_spawn_file_actions_addopen(&actions, 1, "/dev/null", O_WRONLY, 0)
+        posix_spawn_file_actions_addopen(&actions, 2, "/dev/null", O_WRONLY, 0)
+        var attributes: posix_spawnattr_t?
+        posix_spawnattr_init(&attributes)
+        defer { posix_spawnattr_destroy(&attributes) }
+        var noSignals = sigset_t()
+        sigemptyset(&noSignals)
+        posix_spawnattr_setsigmask(&attributes, &noSignals)
+        posix_spawnattr_setflags(&attributes, Int16(POSIX_SPAWN_SETSID | POSIX_SPAWN_CLOEXEC_DEFAULT | POSIX_SPAWN_SETSIGMASK))
+
+        let argv = ([executable.path] + arguments).map { strdup($0) }
+        let envp: [UnsafeMutablePointer<CChar>?] = [strdup("PATH=/usr/bin:/bin:/usr/sbin:/sbin")]
+        defer { (argv + envp).forEach { free($0) } }
+        var cArgv = argv + [nil]
+        var cEnvp = envp + [nil]
+        var pid: pid_t = 0
+        let rc = posix_spawn(&pid, executable.path, &actions, &attributes, &cArgv, &cEnvp)
+        guard rc == 0 else { throw POSIXError(POSIXErrorCode(rawValue: rc) ?? .EIO) }
+    }
+
     private static func makePipe() throws -> (read: Int32, write: Int32) {
         var fds: [Int32] = [-1, -1]
         guard pipe(&fds) == 0 else { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }

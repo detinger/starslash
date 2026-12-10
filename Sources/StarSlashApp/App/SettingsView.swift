@@ -198,6 +198,13 @@ struct GeneralSettings: View {
                     .foregroundStyle(.secondary)
             }
 
+            SettingsSection("Updates", terms: ["version", "GitHub", "release", "download", "check", "install"], catalog: "Updates") {
+                UpdateSettings()
+            } footer: {
+                Text("Once a day \(Branding.productName) asks GitHub (api.github.com) whether there is a newer release; nothing about you or your documents is sent. A newer one shows “Update to …” in the status bar: clicking it downloads the release, checks that it is signed with \(Branding.productName)’s key, and installs it when the app restarts or quits.")
+                    .foregroundStyle(.secondary)
+            }
+
             SettingsSection("Settings file", terms: [SettingsFile.fileName, "JSON", "restore defaults", "reset"]) {
                 LabeledContent("Saved in") {
                     Text((settings.fileURL.path as NSString).abbreviatingWithTildeInPath)

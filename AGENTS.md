@@ -21,6 +21,7 @@ swift run StarSlashApp             # run the GUI unbundled (quick checks only)
 swift run starslash --help         # the CLI
 Scripts/build-app.sh               # release build + build/StarSlash.app, ad hoc signed, verified
 Scripts/make-dmg.sh                # build/StarSlash-<version>.dmg (needs the app built first)
+Scripts/release.sh 1.2.3           # build, sign and publish a GitHub release (only when asked)
 ```
 
 - If several agents build concurrently, give each its own SwiftPM build directory:
@@ -98,7 +99,12 @@ documentation, file names of shipped assets (`StarSlash.icns`) and the `starslas
 - Never commit secrets, tokens, certificates, provisioning profiles or notarization credentials.
   Signing material belongs in the Keychain or restricted CI storage.
 - Do not add telemetry, network calls on file open, or downloads at runtime. The app must work
-  offline (HTML export's MathJax inlining is the one known, documented exception).
+  offline (HTML export's MathJax inlining is a known, documented exception). The other is the
+  update check (ADR 0012): one request to GitHub's API for the latest release, at most once a
+  day and only when Settings ▸ Updates allows it; an update is installed only when its disk
+  image is signed with the key in `Branding.updatePublicKey`. Don't widen either.
+- The update signing key stays in the developer's keychain (`Scripts/update-signing.sh`); never
+  print it into a log, a file in the repository or a commit.
 - Do not install software (Homebrew, TeX, npm packages) as a side effect of a build or test.
 
 ## Honesty about status

@@ -58,6 +58,8 @@ final class AppSettings {
     var terminalCursorBlink = true { didSet { changed("terminal.cursorBlink") } }
     /// New terminals open as editor tabs instead of in the panel.
     var newTerminalsInEditor = false { didSet { changed("terminal.newTerminals") } }
+    /// Once a day, ask GitHub for a newer release (ADR 0012).
+    var checkForUpdates = true { didSet { changed("updates.checkAutomatically") } }
 
     /// Entries of the file the app could not use as written (their defaults apply).
     private(set) var issues: [SettingsIssue] = []
@@ -254,6 +256,7 @@ final class AppSettings {
         case "terminal.cursorStyle": .text(terminalCursorStyle)
         case "terminal.cursorBlink": .bool(terminalCursorBlink)
         case "terminal.newTerminals": .text(newTerminalsInEditor ? "editor" : "panel")
+        case "updates.checkAutomatically": .bool(checkForUpdates)
         default: nil
         }
     }
@@ -278,6 +281,7 @@ final class AppSettings {
         case "terminal.cursorStyle": terminalCursorStyle = value.text ?? terminalCursorStyle
         case "terminal.cursorBlink": terminalCursorBlink = value.bool ?? terminalCursorBlink
         case "terminal.newTerminals": newTerminalsInEditor = value.text == "editor"
+        case "updates.checkAutomatically": checkForUpdates = value.bool ?? checkForUpdates
         default: break
         }
     }

@@ -48,6 +48,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         installZoomShortcuts()
         NSApp.activate()
         WorkspaceModel.shared.restoreOpenDocuments()
+        UpdateController.shared.launched()
         // `swift run` passes paths as plain arguments; Finder/CLI opens arrive via application(_:open:).
         let args = CommandLine.arguments.dropFirst().filter { !$0.hasPrefix("-") }
         let urls = args.map { URL(fileURLWithPath: $0) }.filter { FileManager.default.fileExists(atPath: $0.path) }
@@ -105,6 +106,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidBecomeActive(_ notification: Notification) {
         WorkspaceModel.shared.reconcileAll()
+        UpdateController.shared.checkIfDue()
     }
 
     func applicationDidResignActive(_ notification: Notification) {
@@ -116,6 +118,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationWillTerminate(_ notification: Notification) {
         WorkspaceModel.shared.persistOpenDocuments()
         WorkspaceModel.shared.terminals.terminateAll()
+        UpdateController.shared.installAtQuit()
     }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
@@ -171,6 +174,7 @@ struct WorkspaceCommands: Commands {
     var body: some Commands {
         CommandGroup(replacing: .appInfo) {
             Button("About \(Branding.productName)") { openWindow(id: "about") }
+            Button("Check for Updates…") { UpdateActions.checkNow() }
             Divider()
             Button("Install Command Line Tool…") { CommandLineToolActions.show() }
         }
