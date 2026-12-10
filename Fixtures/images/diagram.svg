@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="120" viewBox="0 0 240 120" role="img" aria-labelledby="t">
+  <title id="t">Tok rada / Workflow</title>
+  <rect x="1" y="1" width="238" height="118" rx="10" fill="#f4f6fb" stroke="#3b5bdb" stroke-width="2"/>
+  <rect x="20" y="40" width="70" height="40" rx="6" fill="#3b5bdb"/>
+  <rect x="150" y="40" width="70" height="40" rx="6" fill="#2b8a3e"/>
+  <path d="M92 60 H146" stroke="#495057" stroke-width="3" marker-end="url(#a)"/>
+  <defs><marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#495057"/></marker></defs>
+  <text x="55" y="65" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" text-anchor="middle">Uredi</text>
+  <text x="185" y="65" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#fff" text-anchor="middle">Izvezi</text>
+</svg>

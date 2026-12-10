@@ -1,0 +1,44 @@
+{
+    "configurations": [
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:starslash}",
+            "name": "Debug StarSlashApp",
+            "target": "StarSlashApp",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug StarSlashApp"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:starslash}",
+            "name": "Release StarSlashApp",
+            "target": "StarSlashApp",
+            "configuration": "release",
+            "preLaunchTask": "swift: Build Release StarSlashApp"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:starslash}",
+            "name": "Debug starslash",
+            "target": "starslash",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug starslash"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:starslash}",
+            "name": "Release starslash",
+            "target": "starslash",
+            "configuration": "release",
+            "preLaunchTask": "swift: Build Release starslash"
+        }
+    ]
+}

@@ -1,0 +1,15 @@
+TERM=xterm-ghostty
+COLORTERM=truecolor
+TERM_PROGRAM=ghostty
+PWD=/Users/etinger/Documents/APPS/starslash/Spikes/GhosttyTerminal/results/work dir é ✱
+COLS=96 LINES=27
+STTY=27 96
+TTY=/dev/ttys002
+SHELL=/bin/zsh
+LANG=en_US.UTF-8
+GHOSTTY_RESOURCES_DIR=/Users/etinger/Documents/APPS/starslash/Spikes/GhosttyTerminal/.build/out/Products/Debug/GhosttyKit_GhosttyTerminal.bundle/Contents/Resources/Ghostty
+TAG=main-73269
+ZSH=5.9
+IA=y LOGIN=y
+TERMINFO_OK
+TERMINFO=/Users/etinger/Documents/APPS/starslash/Spikes/GhosttyTerminal/.build/out/Products/Debug/GhosttyKit_GhosttyTerminal.bundle/Contents/Resources/terminfo

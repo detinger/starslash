@@ -1,0 +1,19 @@
+{
+  "font": "Aptos",
+  "mono": "Consolas",
+  "lang": "hr-HR",
+  "ink": "D8DEE9",
+  "heading": "ECEFF4",
+  "accent": "88C0D0",
+  "muted": "8E99AE",
+  "tint": "3B4252",
+  "rule": "4C566A",
+  "code_bg": "272C36",
+  "table_head_bg": "5E81AC",
+  "table_head_text": "ECEFF4",
+  "footer": "{{footer}}",
+  "page_bg": "2E3440",
+  "h2": "88C0D0",
+  "h3": "81A1C1",
+  "link": "8FBCBB"
+}

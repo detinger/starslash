@@ -1,0 +1,40 @@
+/* The viewer in a page made by File ▸ Export Slides as HTML… (slides-viewer.js). */
+html, body { margin: 0; padding: 0; height: 100%; background: #000; overflow: hidden; }
+div.marpit { position: fixed; inset: 0; }
+/* Every slide in place, the current one shown: hidden ones keep their size, so marp-core's
+   fitted headings are measured before they are shown. */
+div.marpit > svg[data-marpit-svg] {
+  display: block; position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden;
+}
+div.marpit > svg[data-marpit-svg].ss-current { visibility: visible; }
+/* A tab is four columns, as in the app's preview. */
+div.marpit pre, div.marpit code { tab-size: 4; }
+
+.ss-bar {
+  position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 10;
+  display: flex; align-items: center; gap: 4px; padding: 4px 6px; border-radius: 10px;
+  background: rgba(24, 24, 28, 0.82); color: #f2f2f2;
+  font: 13px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4); transition: opacity 0.25s;
+}
+.ss-bar button {
+  display: grid; place-items: center; width: 32px; height: 28px; padding: 0; border: 0; border-radius: 6px;
+  background: none; color: inherit; cursor: pointer;
+}
+.ss-bar button:hover:not(:disabled) { background: rgba(255, 255, 255, 0.14); }
+.ss-bar button:focus-visible { outline: 2px solid #6ea8fe; outline-offset: 1px; }
+.ss-bar button:disabled { opacity: 0.35; cursor: default; }
+.ss-bar svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ss-counter { min-width: 64px; text-align: center; font-variant-numeric: tabular-nums; }
+body.ss-idle { cursor: none; }
+body.ss-idle .ss-bar { opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .ss-bar { transition: none; } }
+
+@media print {
+  html, body { height: auto; overflow: visible; background: none; }
+  div.marpit { position: static; }
+  div.marpit > svg[data-marpit-svg] {
+    position: static; visibility: visible; width: 100vw; height: 100vh; break-after: page;
+  }
+  .ss-bar { display: none; }
+}

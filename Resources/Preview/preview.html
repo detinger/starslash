@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<!-- StarSlash preview page. Filled in by PreviewPage.swift; loaded with a starslash://doc/<folder>/
+     base URL so relative image paths resolve through the app's scheme handler.
+     No inline scripts: the CSP below only admits bundled scripts from starslash://asset. -->
+<html class="{{HTML_CLASS}}">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src starslash://asset; style-src starslash://asset starslash://doc 'unsafe-inline'; img-src starslash: data:; font-src starslash:; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; child-src 'none'; worker-src 'none'; manifest-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="{{COLOR_SCHEME}}">
+<link rel="stylesheet" href="starslash://asset/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="starslash://asset/preview.css">
+{{USER_STYLE}}
+<script defer src="starslash://asset/vendor/katex/katex.min.js"></script>
+<script defer src="starslash://asset/preview.js"></script>
+</head>
+<body></body>
+</html>

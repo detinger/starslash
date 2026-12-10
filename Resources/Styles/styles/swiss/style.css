@@ -1,0 +1,140 @@
+/* Stil swiss: međunarodni tipografski stil (životopisi, portfelji, specifikacije).
+   Crno-bijelo s crvenim naglaskom, vrlo debeli naslovi i crte, široke margine.
+   Izrađen iz stila corporate: isti raspored, druge boje, fontovi i crte.
+   Po želji dodajte klasu .callout za istaknuti blok, odnosno
+   .page-break za početak nove stranice pri ispisu. */
+
+:root {
+  --bg: #ffffff;
+  --ink: #111111;
+  --navy: #000000;
+  --blue: #e30613;
+  --h2: #000000;
+  --h3: #000000;
+  --link: #e30613;
+  --title-rule: #000000;
+  --section-rule: #000000;
+  --muted: #6b6b6b;
+  --tint: #f2f2f2;
+  --stripe: #f2f2f2;
+  --rule: #bdbdbd;
+  --code: #f4f4f4;
+  --head-bg: #000000;
+  --head-text: #ffffff;
+}
+
+html, body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 10.5pt/1.43 "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+body { margin: 0 auto; max-width: 160mm; }
+h1, h2, h3 { color: var(--navy); line-height: 1.12; font-weight: 800; }
+
+h1 {
+  border-top: 8px solid var(--title-rule);
+  padding-top: 6mm;
+  margin: 0 0 3mm;
+  font-size: 32pt;
+  letter-spacing: -.025em;
+}
+
+h1 + p {
+  margin: 0 0 6mm;
+  color: var(--blue);
+  font-size: 11pt;
+  letter-spacing: .035em;
+}
+
+h2 {
+  margin: 5mm 0 2mm;
+  padding-top: 2mm;
+  border-top: 2px solid var(--section-rule);
+  font-size: 16pt;
+  color: var(--h2);
+}
+
+h3 { margin: 0 0 2mm; font-size: 12pt; color: var(--h3); }
+p { margin: 0 0 2.4mm; }
+strong { color: var(--navy); }
+ul, ol { margin: 1.5mm 0 3mm; padding-left: 5mm; }
+li { padding-left: 1mm; margin-bottom: .65mm; }
+li::marker { color: var(--blue); }
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 3mm 0;
+  font-size: 10pt;
+}
+
+th, td {
+  border-bottom: 1px solid var(--rule);
+  padding: 1.7mm 3mm;
+  text-align: left;
+}
+
+th { background: var(--head-bg); color: var(--head-text); font-weight: 600; }
+tbody tr:nth-child(even) { background: var(--stripe); }
+th:last-child, td:last-child { text-align: right; }
+td:last-child { color: var(--navy); font-variant-numeric: tabular-nums; }
+
+p.meta { margin: -3mm 0 6mm; color: var(--muted); font-size: 9.5pt; }
+
+img, svg, video { max-width: 100%; height: auto; }
+figure { margin: 3mm 0; }
+figcaption { color: var(--muted); font-size: 9pt; margin-top: 1mm; }
+hr { border: 0; border-top: 1px solid var(--rule); margin: 4mm 0; }
+a { color: var(--link); }
+
+code { font: .9em/1.4 "SF Mono", Menlo, Consolas, monospace; }
+:not(pre) > code { background: var(--tint); padding: .1em .3em; border-radius: 2px; }
+pre {
+  background: var(--code);
+  border-left: 3px solid var(--rule);
+  padding: 2.5mm 4mm;
+  margin: 2.5mm 0 3.5mm;
+  font-size: 9pt;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+pre > code.sourceCode { white-space: pre-wrap; }
+
+.callout, blockquote {
+  background: var(--tint);
+  border-left: 3px solid var(--blue);
+  padding: 3mm 4mm;
+  margin: 3.5mm 0 0;
+  break-inside: avoid;
+}
+.callout > :last-child, blockquote > :last-child { margin-bottom: 0; }
+
+@page {
+  size: A4;
+  margin: 22mm 25mm 24mm 25mm;
+
+  @bottom-left {
+    content: var(--mdx-footer, "");
+    color: #6b6b6b;
+    font: 600 8pt Arial, sans-serif;
+  }
+
+  @bottom-right {
+    content: counter(page) " / " counter(pages);
+    color: #6b6b6b;
+    font: 8pt Arial, sans-serif;
+  }
+}
+
+@media print {
+  html, body { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  body { max-width: none; }
+  h1, h2, h3 { break-after: avoid; }
+  p, li { orphans: 3; widows: 3; }
+  tr { break-inside: avoid; }
+  thead { display: table-header-group; }
+  .page-break { break-before: page; margin-top: 0; }
+}
+
+div.sourceCode, pre.sourceCode { background: var(--code); }

@@ -1,0 +1,30 @@
+{
+  "font": "Georgia",
+  "mono": "Consolas",
+  "lang": "hr-HR",
+  "ink": "33302E",
+  "heading": "1A1817",
+  "accent": "990F3D",
+  "muted": "66605C",
+  "tint": "F2DFCE",
+  "rule": "CCC1B7",
+  "code_bg": "F6E9D8",
+  "table_head_bg": "33302E",
+  "table_head_text": "FFF1E5",
+  "footer": "{{footer}}",
+  "body_size": 22,
+  "line": 384,
+  "margins_mm": [
+    18,
+    22,
+    20,
+    22
+  ],
+  "h1_rule": 8,
+  "h1_rule_color": "1A1817",
+  "h2_rule": 4,
+  "h3": "990F3D",
+  "link": "0D7680",
+  "page_bg": "FFF1E5",
+  "stripe": "F7E5D4"
+}

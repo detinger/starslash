@@ -1,0 +1,17 @@
+# SwiftPM / Xcode
+.build/
+.swiftpm/
+xcuserdata/
+*.xcuserstate
+DerivedData/
+
+# Packaging output (Scripts/build-app.sh, Scripts/make-dmg.sh)
+build/
+*.dmg
+*.dmg.sha256
+
+# Generated test fixtures (large-file benchmarks etc.)
+Fixtures/generated/
+
+# macOS
+.DS_Store

@@ -1,0 +1,121 @@
+== GhosttySpike selftest pid=73269 date=2026-12-08 20:04:03 +0000
+command option: <nil: Ghostty default shell>  cwd: /Users/etinger/Documents/APPS/starslash/Spikes/GhosttyTerminal/results/work dir é ✱
+GHOSTTY_RESOURCES_DIR=/Users/etinger/Documents/APPS/starslash/Spikes/GhosttyTerminal/.build/out/Products/Debug/GhosttyKit_GhosttyTerminal.bundle/Contents/Resources/Ghostty resources=/Users/etinger/Documents/APPS/starslash/Spikes/GhosttyTerminal/.build/out/Products/Debug/GhosttyKit_GhosttyTerminal.bundle/Contents/Resources/Ghostty
+-- T1 start real zsh under a PTY
+shell detected after 824 ms
+process tree under spike:
+  pid=73272 ppid=73269 pgid=73272 tpgid=73274 tty=ttys002 stat=Ss cmd=/usr/bin/login -q -flp etinger /bin/bash --noprofile --norc -c exec -l /bin/zsh
+  pid=73274 ppid=73272 pgid=73274 tpgid=73274 tty=ttys002 stat=S+ cmd=-/bin/zsh
+PASS zsh child exists — pid=73274 ppid=73272 pgid=73274 tpgid=73274 tty=ttys002 stat=S+ cmd=-/bin/zsh
+PASS zsh has controlling tty — ttys002
+PASS zsh is session/pgrp leader of its tty — pgid=73274 pid=73274
+PASS zsh is a login shell (argv0 starts with -) — -/bin/zsh
+wrapper foregroundPid=73274 ttyName=/dev/ttys002
+PASS wrapper foregroundPid == shell pid at idle prompt
+PASS wrapper ttyName matches ps tty — /dev/ttys002 vs ttys002
+PASS OSC 7 pwd reported via shell integration — /Users/etinger/Documents/APPS/starslash/Spikes/GhosttyTerminal/results/work dir é ✱
+-- T2 environment / cwd / output
+t2-env.txt:
+TERM=xterm-ghostty
+COLORTERM=truecolor
+TERM_PROGRAM=ghostty
+PWD=/Users/etinger/Documents/APPS/starslash/Spikes/GhosttyTerminal/results/work dir é ✱
+COLS=96 LINES=27
+STTY=27 96
+TTY=/dev/ttys002
+SHELL=/bin/zsh
+LANG=en_US.UTF-8
+GHOSTTY_RESOURCES_DIR=/Users/etinger/Documents/APPS/starslash/Spikes/GhosttyTerminal/.build/out/Products/Debug/GhosttyKit_GhosttyTerminal.bundle/Contents/Resources/Ghostty
+TAG=main-73269
+ZSH=5.9
+IA=y LOGIN=y
+TERMINFO_OK
+TERMINFO=/Users/etinger/Documents/APPS/starslash/Spikes/GhosttyTerminal/.build/out/Products/Debug/GhosttyKit_GhosttyTerminal.bundle/Contents/Resources/terminfo
+
+PASS command executed in PTY (output file written)
+PASS TERM is xterm-ghostty
+PASS terminfo resolvable
+PASS cwd honoured (spaces + unicode)
+PASS tty is a /dev/ttys*
+PASS interactive login zsh
+PASS host env var injected
+grid via delegate: 96x27; shell says COLS=96 LINES=27
+PASS zsh COLUMNS/LINES match Ghostty grid
+PASS stty size matches Ghostty grid
+PASS grid contains rendered output (select_all+readSelection)
+PASS wide CJK glyphs in grid
+-- T3 resize -> TIOCSWINSZ / SIGWINCH
+before 96x27 after 145x37; stty/tput: 37 145 | 145 | 
+PASS grid grew on window resize
+PASS PTY winsize follows grid
+PASS SIGWINCH reached zsh ($COLUMNS updated)
+PASS PTY winsize follows shrink — (cols: 74, rows: 21) vs 21 74
+
+-- T4 Ctrl-C to foreground job
+sleep: pid=73429 ppid=73274 pgid=73429 tpgid=73429 tty=ttys002 stat=S+ cmd=sleep 100
+PASS sleep is foreground pgrp of tty
+PASS wrapper foregroundPid reports the job — 73429
+PASS Ctrl-C (sendKey .c+.ctrl) killed sleep
+PASS shell survived Ctrl-C
+after ^C: LAST_STATUS=130
+
+PASS exit status 130 after ^C
+-- T4b Ctrl-Z suspends foreground job
+PASS Ctrl-Z stopped job (stat T) — pid=73468 ppid=73274 pgid=73468 tpgid=73274 tty=ttys002 stat=T cmd=sleep 101
+jobs: [1]  + 73468 suspended  sleep 101
+
+PASS stopped job killed via job control
+-- T5 screenshot
+window visible(occlusion)=true isKey=true appActive=true
+after orderFrontRegardless: visible=true
+cacheDisplay snapshot: 1640x1040
+IOSurface capture: 71078 bytes
+screencapture -l (needs Screen Recording TCC): not produced
+-- T6 destroy surface with idle shell
+PASS shell terminated after surface free
+PASS no descendants survive
+PASS no new orphan (ppid 1) zsh/login
+-- T7a close window while fg + bg children run (host reaper OFF)
+before close:
+  pid=73556 ppid=73269 pgid=73556 tpgid=73619 tty=ttys002 stat=Ss cmd=/usr/bin/login -q -flp etinger /bin/bash --noprofile --norc -c exec -l /bin/zsh
+  pid=73558 ppid=73556 pgid=73558 tpgid=73619 tty=ttys002 stat=S cmd=-/bin/zsh
+  pid=73599 ppid=73558 pgid=73599 tpgid=73619 tty=ttys002 stat=SN cmd=sleep 201
+  pid=73619 ppid=73558 pgid=73619 tpgid=73619 tty=ttys002 stat=S+ cmd=sleep 202
+PASS bg + fg jobs running
+survivors: ["pid=73599 ppid=73558 pgid=73599 tpgid=73619 tty=ttys002 stat=SN cmd=sleep 201"]  orphan sleeps: ["pid=73599 ppid=1 pgid=73599 tpgid=100000 tty=?? stat=SN cmd=sleep 201"]
+OBSERVATION (Ghostty-only teardown): shell dead=true fg dead=true bg dead=false
+-- T7b close window while fg + bg children run (host reaper ON)
+before close:
+  pid=73644 ppid=73269 pgid=73644 tpgid=73707 tty=ttys002 stat=Ss cmd=/usr/bin/login -q -flp etinger /bin/bash --noprofile --norc -c exec -l /bin/zsh
+  pid=73646 ppid=73644 pgid=73646 tpgid=73707 tty=ttys002 stat=S cmd=-/bin/zsh
+  pid=73687 ppid=73646 pgid=73687 tpgid=73707 tty=ttys002 stat=SN cmd=sleep 201
+  pid=73707 ppid=73646 pgid=73707 tpgid=73707 tty=ttys002 stat=S+ cmd=sleep 202
+PASS bg + fg jobs running
+reaper: SIGHUP [73687(sleep,pgid 73687)]
+survivors: []  orphan sleeps: []
+PASS shell + fg + bg all terminated on close (with host reaper)
+-- T8 shell exits by itself (Ctrl-D at empty prompt)
+PASS close delegate fired after Ctrl-D — processAlive=false
+PASS shell reaped
+PASS no zombies
+-- T10 full-screen TUI (vim) in alternate screen
+PASS vim running as foreground job
+PASS vim buffer rendered in grid
+PASS vim quit via typed keys (:q!)
+PASS alternate screen restored after vim exits
+-- T11 agent CLIs on the login shell PATH (version only; interactive use is manual)
+agents:
+claude: 2.1.332 (Claude Code)
+codex: codex-cli 0.174.0
+gemini: not installed
+
+PASS at least one agent CLI resolvable from embedded login shell
+-- T9 create/destroy surface x20
+loop took 27.6 s; shells started 20/20; pids tracked 60
+PASS all 20 shells started
+PASS no tracked pid alive after 20 destroys — []
+PASS no new orphan (ppid 1) zsh/login/sleep
+PASS no zombies under spike
+PASS no descendants at end
+== ALL PASS
+exit=0

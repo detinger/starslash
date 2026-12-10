@@ -1,0 +1,2 @@
+󰀵  󱑍 21:04    GhosttyTerminal/results/work dir é ✱    main ? vim -u NONE -N +'set number' +'call setline(1, ["StarSlash TUI line 1", "äöü ✓ 漢字"])'
+ 󰀵  󱑍 21:04    GhosttyTerminal/results/work dir é ✱    main ?

@@ -1,0 +1,35 @@
+% Stil notheme: bez oblikovanja. LaTeX-ov zadani izgled (font Latin Modern, crno
+% na bijelom, centrirani naslov, broj stranice u podnožju); dodani su samo A4 i
+% margine od 25 mm. Kod ima Pandocove zadane boje.
+%
+% Definira samo nazive koje mdx.lua treba za tablice, istaknute blokove, kod i
+% crte, i to u najjednostavnijem obliku: tablice s tankim crnim crtama, istaknuti
+% blok i citat uvučeni (quote), vodoravna crta.
+\makeatletter
+
+\@ifpackageloaded{geometry}{}{\usepackage{geometry}}
+\geometry{a4paper, margin=25mm}
+
+% --- Nazivi koje koristi mdx.lua ------------------------------------------------
+\usepackage{longtable,array,colortbl}
+\definecolor{mdxHeadBg}{gray}{1}   % zaglavlje tablice: bez boje
+\definecolor{mdxStripe}{gray}{1}   % retci tablice: bez boje
+\definecolor{mdxMuted}{gray}{0}    % potpis tablice
+\definecolor{mdxAccent}{gray}{0}   % oznake popisa u tablici
+\arrayrulecolor{black}
+\newcommand\mdxTableFont{\setlength\parskip{0pt}}
+\newcommand\mdxTableStretch{1.3}
+\newcommand\mdxCellItem[1]{\hangindent=1.2em\hangafter=1\noindent\makebox[1.2em][l]{#1}}
+\newcommand\mdxHeadCell{\bfseries}
+% Novu stranicu započinje ako je do dna ostalo manje od #1.
+\newcommand\mdxNeedSpace[1]{\par\penalty-100\begingroup\setlength\dimen@{#1}%
+  \vskip\z@\@plus\dimen@\penalty-100\vskip\z@\@plus-\dimen@\endgroup}
+\newenvironment{mdxcallout}{\begin{quote}}{\end{quote}}
+\newenvironment{mdxcode}{\par}{\par}
+\newcommand\mdxRuleLine{\par\medskip\hrule\medskip}
+
+% Potpisi bez LaTeX-ove oznake („Slika 1:“), jer je bilješke obično pišu same.
+\usepackage{caption}
+\captionsetup{labelformat=empty}
+
+\makeatother

@@ -1,0 +1,439 @@
+/* StarSlash preview stylesheet.
+   Palette inspired by the Obsidianite theme by Benny Guo (MIT); original stylesheet.
+
+   <html> carries one of these classes (set by PreviewResources.swift):
+     theme-obsidianite  default look: dark palette, independent of the system appearance
+     user-style         a selected export style.css (mdx, written for Pandoc HTML) is linked
+                        after this file and wins; this file then only supplies neutral, light
+                        Pandoc-like defaults, as in export
+     theme-light        neutral light look (same base rules as user-style), kept for later
+     theme-native       the macOS skin: system-like colours that follow Light/Dark mode
+   Base rules derive from the --ss-* tokens; decoration specific to the default look is scoped
+   to .theme-obsidianite so it never leaks into a user style. */
+
+/* ---------- Tokens ---------- */
+
+:root {
+  color-scheme: light;
+  --ss-bg: #ffffff;
+  --ss-bg-raised: #f6f8fa;
+  --ss-fg: #1f2328;
+  --ss-heading: inherit;
+  --ss-muted: #59636e;
+  --ss-link: #0969da;
+  --ss-rule: #d1d9e0;
+  --ss-subtle: rgba(127, 127, 127, 0.10);
+  --ss-mark: #fff8c5;
+  --ss-mark-fg: inherit;
+  --ss-error: #cf222e;
+  --ss-font-body: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", sans-serif;
+  --ss-font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --ss-font-size: 16px;
+  --ss-font-weight: 400;
+}
+
+:root.theme-obsidianite {
+  color-scheme: dark;
+  /* Obsidianite palette */
+  /* Surfaces pixel-sampled from the user's Obsidian screenshot (images/1.png). */
+  --obsi-bg: #0f0e16;
+  --obsi-bg-deep: #0b0a10;
+  --obsi-bg-raised: #181620;
+  --obsi-text: #bebebe;
+  --obsi-text-heading: #cedbe4;
+  --obsi-text-quote: #bdbdbd;
+  --obsi-text-soft: #7aa2f7;
+  --obsi-text-italic: #bb9af7;
+  --obsi-text-bold: linear-gradient(62deg, #95c1f8 0%, #d5bbf9 100%);
+  --obsi-accent: #0fb6d6;
+  --obsi-accent-h1: #53b4d2;
+  --obsi-h2-underline: #e0609a;
+  --obsi-accent-90: rgba(14, 210, 247, 0.9);
+  --obsi-accent-55: rgba(14, 210, 247, 0.55);
+  --obsi-accent-50: rgba(14, 210, 247, 0.5);
+  --obsi-accent-15: rgba(14, 210, 247, 0.15);
+  --obsi-accent-05: rgba(14, 210, 247, 0.05);
+  --obsi-pink: #f4569d;
+  --obsi-pink-55: rgba(244, 86, 157, 0.55);
+  --obsi-pink-25: rgba(244, 86, 157, 0.25);
+  --obsi-selection: #263d92;
+  --obsi-code-text: #cccccc;
+
+  --ss-bg: var(--obsi-bg);
+  --ss-bg-raised: var(--obsi-bg-raised);
+  --ss-fg: var(--obsi-text);
+  --ss-heading: var(--obsi-text-heading);
+  --ss-muted: var(--obsi-text-soft);
+  --ss-link: var(--obsi-text);
+  --ss-rule: var(--obsi-accent-15);
+  --ss-subtle: var(--obsi-accent-05);
+  --ss-mark: var(--obsi-pink-25);
+  --ss-mark-fg: #ffffff;
+  --ss-error: var(--obsi-pink);
+  --ss-font-body: system-ui, -apple-system, sans-serif;
+  --ss-font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --ss-font-size: 16px;
+  --ss-font-weight: 400;
+  --ss-max-width: 760px;
+}
+
+/* The macOS skin (Settings ▸ General ▸ Appearance): the colours of a native text view, light or
+   dark with the system. Values approximate NSColor.textBackgroundColor, labelColor and friends. */
+:root.theme-native {
+  color-scheme: light dark;
+  --ss-bg: #ffffff;
+  --ss-bg-raised: rgba(0, 0, 0, 0.04);
+  --ss-fg: rgba(0, 0, 0, 0.85);
+  --ss-heading: rgba(0, 0, 0, 0.88);
+  --ss-muted: rgba(0, 0, 0, 0.5);
+  --ss-link: #0068da;
+  --ss-rule: rgba(0, 0, 0, 0.1);
+  --ss-subtle: rgba(0, 0, 0, 0.035);
+  --ss-mark: #fff3a3;
+  --ss-mark-fg: inherit;
+  --ss-error: #d70015;
+  --ss-font-body: system-ui, -apple-system, sans-serif;
+  --ss-font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --ss-max-width: 760px;
+}
+@media (prefers-color-scheme: dark) {
+  :root.theme-native {
+    --ss-bg: #1e1e1e;
+    --ss-bg-raised: rgba(255, 255, 255, 0.06);
+    --ss-fg: rgba(255, 255, 255, 0.85);
+    --ss-heading: rgba(255, 255, 255, 0.9);
+    --ss-muted: rgba(255, 255, 255, 0.55);
+    --ss-link: #419cff;
+    --ss-rule: rgba(255, 255, 255, 0.12);
+    --ss-subtle: rgba(255, 255, 255, 0.05);
+    --ss-mark: rgba(255, 214, 10, 0.3);
+    --ss-error: #ff6961;
+  }
+}
+
+/* ---------- Base (all looks) ---------- */
+
+html {
+  background: var(--ss-bg);
+  color: var(--ss-fg);
+  -webkit-text-size-adjust: 100%;
+  overflow-anchor: auto;
+}
+
+body {
+  box-sizing: border-box;
+  max-width: var(--ss-max-width, 48rem);
+  margin: 0 auto;
+  padding: 2rem 2.25rem 4rem;
+  font-family: var(--ss-font-body);
+  font-size: var(--ss-font-size);
+  font-weight: var(--ss-font-weight);
+  line-height: 1.6;
+  color: var(--ss-fg);
+  background: var(--ss-bg);
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Styles written for print set body margins only; keep some breathing room on screen. */
+:root.user-style body { padding-left: 2rem; padding-right: 2rem; }
+/* A `marp: true` note: slides fill the pane (their look comes from the deck's theme). */
+:root.ss-slides body { max-width: none; margin: 0; padding: 0; }
+
+body > :first-child { margin-top: 0; }
+
+h1, h2, h3, h4, h5, h6 {
+  color: var(--ss-heading);
+  line-height: 1.25;
+  margin: 1.6em 0 0.6em;
+  font-weight: 650;
+}
+h1 { font-size: 2em; }
+h2 { font-size: 1.5em; }
+h3 { font-size: 1.25em; }
+h4 { font-size: 1.05em; }
+h5, h6 { font-size: 0.95em; }
+:root.theme-light h1,
+:root.theme-light h2,
+:root.theme-native h1,
+:root.theme-native h2 { padding-bottom: 0.25em; border-bottom: 1px solid var(--ss-rule); }
+
+p, ul, ol, dl, blockquote, pre, table, figure { margin: 0 0 1em; }
+ul, ol { padding-left: 1.75em; }
+li + li { margin-top: 0.2em; }
+li > ul, li > ol { margin-bottom: 0; }
+ul.task-list { list-style: none; padding-left: 1.2em; }
+ul.task-list input[type="checkbox"] { margin: 0 0.45em 0 -1.25em; vertical-align: -0.1em; }
+
+a { color: var(--ss-link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+strong { font-weight: 650; }
+mark { background: var(--ss-mark); color: var(--ss-mark-fg); }
+
+hr { border: 0; border-top: 1px solid var(--ss-rule); margin: 2em 0; }
+
+img, svg, video { max-width: 100%; height: auto; }
+img { border-style: none; }
+
+blockquote {
+  padding: 0.25em 1em;
+  border-left: 0.25em solid var(--ss-rule);
+  color: var(--ss-muted);
+}
+blockquote > :last-child { margin-bottom: 0; }
+
+code, kbd, samp, pre {
+  font-family: var(--ss-font-mono);
+  font-size: 0.875em;
+  /* A tab is four columns, as in editors and on GitHub (a browser's default is eight). */
+  tab-size: 4;
+}
+:not(pre) > code {
+  padding: 0.15em 0.35em;
+  border-radius: 4px;
+  background: var(--ss-subtle);
+}
+pre {
+  padding: 0.85em 1em;
+  border-radius: 6px;
+  background: var(--ss-subtle);
+  overflow-x: auto;
+  line-height: 1.45;
+}
+pre > code { font-size: 1em; background: none; padding: 0; color: inherit; }
+
+table {
+  border-collapse: collapse;
+  display: table;
+  max-width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+th, td {
+  padding: 0.4em 0.8em;
+  border: 1px solid var(--ss-rule);
+  vertical-align: top;
+}
+th { font-weight: 650; background: var(--ss-subtle); }
+:root:not(.user-style) tbody tr:nth-child(even) { background: var(--ss-subtle); }
+
+/* Front matter (YAML) as a compact key/value table. */
+table.front-matter {
+  font-size: 0.85em;
+  color: var(--ss-muted);
+  margin-bottom: 1.5em;
+  width: auto;
+}
+table.front-matter th,
+table.front-matter td {
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  font-weight: normal;
+  border: 0;
+  border-bottom: 1px solid var(--ss-rule);
+  padding: 0.2em 0.8em 0.2em 0;
+}
+table.front-matter th { font-weight: 600; white-space: nowrap; }
+table.front-matter tr { background: transparent !important; }
+
+/* Math: KaTeX inherits the text colour. */
+span.math.display { display: block; overflow-x: auto; overflow-y: hidden; margin: 0.6em 0; }
+span.math.display > .katex-display { margin: 0; }
+span.math-error { color: var(--ss-error); }
+.katex { font-size: 1.1em; }
+
+/* Diagrams */
+pre.mermaid {
+  background: transparent;
+  padding: 0;
+  text-align: center;
+  font-family: inherit;
+  font-size: 1em;
+  border: 0;
+  white-space: pre-wrap;
+}
+pre.mermaid:not([data-processed="true"]):not(.mermaid-stale):not(.mermaid-error) {
+  color: var(--ss-muted);
+  font-family: var(--ss-font-mono);
+  font-size: 0.8em;
+  text-align: left;
+}
+pre.mermaid > svg { max-width: 100%; height: auto; }
+pre.mermaid.mermaid-stale { opacity: 0.6; }
+pre.mermaid.mermaid-error { text-align: left; }
+
+/* Where Mermaid draws and measures (preview.js, mermaidStage): off-screen, invisible but laid out
+   (getBBox needs layout, so not display: none), and contained, so drawing never lays out the
+   document. The width is set from script. */
+#starslash-mermaid-stage {
+  position: absolute;
+  top: 0;
+  left: -100000px;
+  height: 1px;
+  overflow: hidden;
+  visibility: hidden;
+  contain: strict;
+  pointer-events: none;
+}
+.starslash-diagram-error {
+  border-left: 3px solid var(--ss-error);
+  padding: 0.5em 0.8em;
+  background: var(--ss-subtle);
+  font-size: 0.85em;
+}
+.starslash-diagram-error > strong { color: var(--ss-error); }
+.starslash-diagram-error > pre {
+  margin: 0.4em 0 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  white-space: pre-wrap;
+}
+.starslash-diagram-error > pre.starslash-diagram-source { color: var(--ss-muted); }
+
+/* Pandoc output structures a user style may also expect. */
+#TOC ul { list-style: none; padding-left: 1em; }
+header#title-block-header { margin-bottom: 2em; }
+
+@media print {
+  body { max-width: none; padding: 0; }
+}
+
+/* ---------- Default look (Obsidianite palette) ---------- */
+
+.theme-obsidianite ::selection { background: var(--obsi-selection); color: #ffffff; }
+
+.theme-obsidianite h1,
+.theme-obsidianite h2,
+.theme-obsidianite h3,
+.theme-obsidianite h4,
+.theme-obsidianite h5,
+.theme-obsidianite h6 { font-weight: 600; letter-spacing: -0.005em; }
+.theme-obsidianite body { padding-top: 3.5rem; }
+.theme-obsidianite h1 { font-size: 34px; font-weight: 700; color: var(--obsi-accent-h1); }
+.theme-obsidianite h2 { font-weight: 700; }
+.theme-obsidianite h2 { font-size: 26px; }
+.theme-obsidianite h3 { font-size: 22px; }
+.theme-obsidianite h4,
+.theme-obsidianite h5,
+.theme-obsidianite h6 { font-size: 18px; }
+.theme-obsidianite h2,
+.theme-obsidianite h3,
+.theme-obsidianite h4,
+.theme-obsidianite h5,
+.theme-obsidianite h6 {
+  padding-bottom: 0.3em;
+  background-image: linear-gradient(to right, var(--obsi-h2-underline), rgba(224, 96, 154, 0) 80%);
+  background-size: 100% 1px;
+  background-position: left bottom;
+  background-repeat: no-repeat;
+}
+
+.theme-obsidianite strong {
+  font-weight: 650;
+  color: var(--obsi-text-soft);
+}
+@supports (-webkit-background-clip: text) {
+  .theme-obsidianite strong {
+    background-image: var(--obsi-text-bold);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+}
+.theme-obsidianite em { color: var(--obsi-text-italic); }
+
+/* Links: body-coloured text with a thick underline; cyan for relative links, pink for external. */
+.theme-obsidianite a {
+  color: var(--obsi-text);
+  text-decoration: underline;
+  text-decoration-color: var(--obsi-accent-55);
+  text-decoration-thickness: 0.18em;
+  text-underline-offset: 0.2em;
+  transition: color 0.12s ease;
+}
+.theme-obsidianite a[href^="http:"],
+.theme-obsidianite a[href^="https:"],
+.theme-obsidianite a[href^="mailto:"] { text-decoration-color: var(--obsi-pink-55); }
+.theme-obsidianite a:hover { color: #ffffff; }
+/* Bold link text stays readable (gradient text has no hover colour). */
+.theme-obsidianite a strong { -webkit-text-fill-color: currentColor; background: none; }
+
+.theme-obsidianite :not(pre) > code {
+  color: var(--obsi-accent-90);
+  background: var(--obsi-accent-05);
+}
+.theme-obsidianite pre:not(.mermaid) {
+  background: var(--obsi-bg-raised);
+  color: var(--obsi-code-text);
+  border-radius: 6px;
+}
+
+.theme-obsidianite blockquote {
+  color: var(--obsi-text-quote);
+  border-left: 3px solid var(--obsi-accent-50);
+  background: linear-gradient(135deg, rgba(22, 20, 28, 0.85), var(--obsi-bg));
+  padding: 0.6em 1.1em;
+  border-radius: 0 4px 4px 0;
+}
+
+.theme-obsidianite hr {
+  position: relative;
+  overflow: visible;
+  height: 1px;
+  border: 0;
+  margin: 2.5em 0;
+  background: linear-gradient(to right, transparent, var(--obsi-accent), transparent);
+  text-align: center;
+}
+.theme-obsidianite hr::after {
+  content: "§";
+  position: relative;
+  top: -0.72em;
+  padding: 0 0.5em;
+  color: var(--obsi-pink);
+  background: var(--obsi-bg);
+  font-size: 1.1em;
+  line-height: 1;
+}
+
+.theme-obsidianite th,
+.theme-obsidianite td { border-color: var(--obsi-accent-15); }
+.theme-obsidianite th { background: var(--obsi-bg-raised); color: var(--obsi-text-heading); }
+
+.theme-obsidianite ul.task-list input[type="checkbox"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 0.95em;
+  height: 0.95em;
+  border: 1px solid #9e9e9e;
+  border-radius: 3px;
+  background: transparent;
+  opacity: 1;
+}
+.theme-obsidianite ul.task-list input[type="checkbox"]:checked {
+  border-color: var(--obsi-accent);
+  background: var(--obsi-accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23212121' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 85% no-repeat;
+}
+
+.theme-obsidianite li::marker { color: var(--obsi-accent); }
+
+.theme-obsidianite table.front-matter th { color: var(--obsi-text-soft); background: transparent; }
+.theme-obsidianite table.front-matter td { color: var(--obsi-pink); }
+.theme-obsidianite table.front-matter th,
+.theme-obsidianite table.front-matter td { border-bottom-color: var(--obsi-accent-15); }
+
+.theme-obsidianite .starslash-diagram-error { background: var(--obsi-bg-raised); }
+.theme-obsidianite .starslash-diagram-error > strong { background: none; -webkit-text-fill-color: currentColor; color: var(--ss-error); }
+
+.theme-obsidianite ::-webkit-scrollbar { width: 10px; height: 10px; background: var(--obsi-bg-raised); }
+.theme-obsidianite ::-webkit-scrollbar-thumb {
+  background: rgba(14, 210, 247, 0.10);
+  border-radius: 5px;
+  border: 2px solid var(--obsi-bg-raised);
+}
+.theme-obsidianite ::-webkit-scrollbar-thumb:hover { background: rgba(14, 210, 247, 0.25); }
+.theme-obsidianite ::-webkit-scrollbar-corner { background: var(--obsi-bg-raised); }
+
+/* Settings → Preview → "Use SF Mono": body text in the editor's monospace font. */
+:root.ss-mono { --ss-font-body: var(--ss-font-mono); }

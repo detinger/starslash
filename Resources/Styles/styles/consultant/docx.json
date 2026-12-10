@@ -1,0 +1,21 @@
+{
+  "font": "Aptos",
+  "mono": "Consolas",
+  "lang": "hr-HR",
+  "ink": "222B36",
+  "heading": "051C2C",
+  "accent": "2251FF",
+  "muted": "5F6B7A",
+  "tint": "EEF3FB",
+  "rule": "D3D9E1",
+  "code_bg": "F4F6F9",
+  "table_head_bg": "051C2C",
+  "table_head_text": "FFFFFF",
+  "footer": "{{footer}}",
+  "heading_font": "Georgia",
+  "h1_rule": 8,
+  "h1_rule_color": "051C2C",
+  "h2_rule": 0,
+  "h3": "2251FF",
+  "stripe": "FFFFFF"
+}

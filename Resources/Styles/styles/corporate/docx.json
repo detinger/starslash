@@ -1,0 +1,15 @@
+{
+  "font": "Aptos",
+  "mono": "Consolas",
+  "lang": "hr-HR",
+  "ink": "203145",
+  "heading": "112D49",
+  "accent": "006A9C",
+  "muted": "465E73",
+  "tint": "EEF5FA",
+  "rule": "C9D8E4",
+  "code_bg": "F6F8FA",
+  "table_head_bg": "112D49",
+  "table_head_text": "FFFFFF",
+  "footer": "{{footer}}"
+}

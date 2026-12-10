@@ -1,0 +1,211 @@
+% Stil obsidianite za PDF preko LaTeX-a: tamna stranica i boje teme Obsidianite
+% (Benny Guo, MIT) kako izgleda u Obsidianu, s Appleovim fontovima SF Pro i SF Mono.
+% Raspored i razmaci prate stil tokyo; razlikuju se boje, fontovi i naslovi
+% (H1 tirkizni bez crte, H2 s ružičastom crtom ispod, kao u Obsidianu).
+% Filter mdx.lua ga umeće u zaglavlje Pandocova zadanog LaTeX predloška.
+% Boje, fontovi i razmaci prate style.css. Potreban je xelatex ili lualatex
+% i instalirani fontovi SF Pro Text, SF Pro Display i SF Mono (developer.apple.com/fonts).
+%
+% Svaki stil mora definirati nazive koje koristi mdx.lua: boje mdxHeadBg,
+% mdxStripe, mdxMuted i mdxAccent, naredbe \mdxTableFont, \mdxTableStretch,
+% \mdxCellItem, \mdxHeadCell, \mdxNeedSpace i \mdxRuleLine te okruženja
+% mdxcallout i mdxcode.
+\makeatletter
+
+% --- Boje (iste kao u style.css) ---------------------------------------------
+\definecolor{mdxBg}{HTML}{0F0E16}       % pozadina stranice
+\definecolor{mdxInk}{HTML}{BEBEBE}      % tekst
+\definecolor{mdxHeadingOne}{HTML}{53B4D2} % naslov dokumenta i H1
+\definecolor{mdxHeading}{HTML}{CEDBE4}  % H2 i H3
+\definecolor{mdxBold}{HTML}{B5BEF8}     % podebljano (sredina prijelaza #95C1F8 → #D5BBF9)
+\definecolor{mdxItalic}{HTML}{BB9AF7}   % kurziv
+\definecolor{mdxCyan}{HTML}{0FB6D6}     % naglasak: oznake popisa, lijeva crta bloka
+\definecolor{mdxPink}{HTML}{E0609A}     % crta ispod H2, vodoravna crta
+\definecolor{mdxSoft}{HTML}{7AA2F7}     % podnaslov
+\definecolor{mdxLink}{HTML}{6BCAFB}     % poveznice
+\definecolor{mdxMuted}{HTML}{6F6C80}    % podnožje, potpisi, autor i datum
+\definecolor{mdxTint}{HTML}{181620}     % obojeni retci, pozadina bloka
+\definecolor{mdxRule}{HTML}{0F2B38}     % tanke crte (tirkizna 15 % na pozadini)
+\definecolor{mdxCode}{HTML}{181620}     % pozadina koda
+\definecolor{mdxCodeInk}{HTML}{CCCCCC}  % tekst koda
+% Uloge boja koje koristi mdx.lua
+\definecolor{mdxHeadBg}{HTML}{0F3F4E}   % zaglavlje tablice (tirkizna 25 % na pozadini)
+\colorlet{mdxStripe}{mdxTint}           % obojeni retci tablice
+\colorlet{mdxAccent}{mdxCyan}           % oznake popisa u tablici
+
+% --- Stranica: A4, margine kao @page u CSS-u -----------------------------------
+\@ifpackageloaded{geometry}{}{\usepackage{geometry}}
+\geometry{a4paper, top=15mm, bottom=17mm, left=18mm, right=18mm,
+  footskip=9mm, includefoot=false}
+
+% --- Fontovi -------------------------------------------------------------------
+\ifdefined\setmainfont
+  % Rezovi su zadani izričito: inače fontspec za podebljano uzima SF Pro Text Heavy.
+  % Podebljano je Semibold, kao težina 600 u Obsidianitu.
+  \setmainfont{SF Pro Text}[UprightFont={SF Pro Text Regular},
+    BoldFont={SF Pro Text Semibold}, ItalicFont={SF Pro Text Regular Italic},
+    BoldItalicFont={SF Pro Text Semibold Italic}]
+  \setsansfont{SF Pro Text}[UprightFont={SF Pro Text Regular},
+    BoldFont={SF Pro Text Semibold}, ItalicFont={SF Pro Text Regular Italic},
+    BoldItalicFont={SF Pro Text Semibold Italic}]
+  \setmonofont{SF Mono}[Scale=0.85, UprightFont={SF Mono Regular},
+    BoldFont={SF Mono Semibold}, ItalicFont={SF Mono Regular Italic},
+    BoldItalicFont={SF Mono Bold Italic}]
+  \newfontfamily\mdxHeadingFont{SF Pro Display}[UprightFont={SF Pro Display Regular},
+    BoldFont={SF Pro Display Semibold}, ItalicFont={SF Pro Display Regular Italic},
+    BoldItalicFont={SF Pro Display Semibold Italic}]
+\else
+  \let\mdxHeadingFont\relax
+\fi
+% \mathbf kao u klasičnom LaTeX-u (uspravno, serifno), ne font teksta
+\ifdefined\unimathsetup\unimathsetup{mathbf=sym}\fi
+\renewcommand\normalsize{%
+  \@setfontsize\normalsize{10.5}{15}%
+  \abovedisplayskip 7pt plus 2pt minus 3pt
+  \belowdisplayskip \abovedisplayskip
+  \abovedisplayshortskip 3pt plus 2pt
+  \belowdisplayshortskip 5pt plus 2pt minus 2pt
+  \let\@listi\@listI}
+\normalsize
+\AtBeginDocument{\color{mdxInk}}
+\pagecolor{mdxBg}
+
+% --- Odlomci -------------------------------------------------------------------
+\setlength\parindent{0pt}
+\frenchspacing % jednak razmak iza točke i između riječi, kao u hrvatskoj tipografiji
+\setlength\parskip{2.4mm plus 1pt}
+\raggedbottom
+% Novu stranicu započinje ako je do dna ostalo manje od #1 (kao paket needspace).
+\newcommand\mdxNeedSpace[1]{\par\penalty-100\begingroup\setlength\dimen@{#1}%
+  \vskip\z@\@plus\dimen@\penalty-100\vskip\z@\@plus-\dimen@\endgroup}
+
+% --- Podebljano i kurziv u bojama teme (kao strong i em u CSS-u) -----------------
+\let\mdx@textbf\textbf
+\renewcommand\textbf[1]{\mdx@textbf{\textcolor{mdxBold}{#1}}}
+\let\mdx@emph\emph
+\renewcommand\emph[1]{\mdx@emph{\textcolor{mdxItalic}{#1}}}
+
+% --- Naslovi -------------------------------------------------------------------
+% H1 tirkizni bez crte; H2 svijetli s ružičastom crtom ispod; H3 svijetli.
+\usepackage{titlesec}
+\titleformat{\section}[block]
+  {\color{mdxHeadingOne}\mdxHeadingFont\fontsize{26}{30}\bfseries\selectfont\raggedright}
+  {}{0pt}{}
+\titlespacing*{\section}{0pt}{6mm}{3mm}
+\titleformat{\subsection}[block]
+  {\color{mdxHeading}\mdxHeadingFont\fontsize{16}{19}\bfseries\selectfont\raggedright}
+  {}{0pt}{}
+  [\vspace{1.2mm}{\color{mdxPink}\titlerule[0.6pt]}]
+\titlespacing*{\subsection}{0pt}{5mm}{2.5mm}
+\titleformat{\subsubsection}[block]
+  {\color{mdxHeading}\mdxHeadingFont\fontsize{12.5}{14.5}\bfseries\selectfont\raggedright}
+  {}{0pt}{}
+\titlespacing*{\subsubsection}{0pt}{3.5mm}{1.5mm}
+% Naslov ne ostaje sam na dnu stranice: ako do dna nema mjesta za naslov i
+% nekoliko redaka teksta, počinje na novoj stranici.
+\usepackage{etoolbox}
+\AtBeginDocument{%
+  \preto\section{\mdxNeedSpace{40mm}}%
+  \preto\subsection{\mdxNeedSpace{28mm}}%
+  \preto\subsubsection{\mdxNeedSpace{20mm}}}
+
+% --- Naslovni blok: naslov, podnaslov, autori · datum ------------------------
+\newcommand\subtitle[1]{\gdef\mdx@subtitle{#1}}
+\let\mdx@subtitle\@empty
+\renewcommand\maketitle{%
+  \begingroup
+  \raggedright
+  \def\and{\unskip, }%
+  {\color{mdxHeadingOne}\mdxHeadingFont\fontsize{30}{34}\bfseries\selectfont\@title\par}%
+  \vspace{2mm}%
+  \ifx\mdx@subtitle\@empty\else
+    {\color{mdxSoft}\fontsize{11}{14}\selectfont\mdx@subtitle\par}%
+    \vspace{1mm}%
+  \fi
+  \setbox0\hbox{\@author}\setbox2\hbox{\@date}%
+  \ifdim\dimexpr\wd0+\wd2\relax>\z@
+    {\color{mdxMuted}\fontsize{9.5}{12}\selectfont
+     \@author
+     \ifdim\wd0>\z@\ifdim\wd2>\z@\ \textperiodcentered\ \fi\fi
+     \@date\par}%
+  \fi
+  \vspace{2mm}%
+  {\color{mdxPink}\hrule height 0.6pt}%
+  \vspace{5mm}%
+  \endgroup}
+
+% --- Podnožje: footer: dokumenta lijevo, broj stranice desno -------------------------------
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+% \mdxfooter: the document's footer: (StarSlash's starslash.lua sets it).
+\providecommand\mdxfooter{}
+\newcommand\mdx@footer{%
+  \fancyhf{}%
+  \renewcommand\headrulewidth{0pt}%
+  \renewcommand\footrulewidth{0pt}%
+  \fancyfoot[L]{\color{mdxMuted}\fontsize{8}{10}\selectfont\mdx@textbf{\mdxfooter}}%
+  \fancyfoot[R]{\color{mdxMuted}\fontsize{8}{10}\selectfont
+    \thepage\ / \pageref*{LastPage}}}
+\fancypagestyle{mdx}{\mdx@footer}
+\fancypagestyle{plain}{\mdx@footer}
+\pagestyle{mdx}
+
+% --- Popisi ------------------------------------------------------------------------
+\renewcommand\labelitemi{\textcolor{mdxCyan}{\textbullet}}
+\renewcommand\labelitemii{\textcolor{mdxCyan}{\(\circ\)}}
+\renewcommand\labelitemiii{\textcolor{mdxCyan}{\(\diamond\)}}
+
+% --- Poveznice ---------------------------------------------------------------------
+\AtBeginDocument{\hypersetup{colorlinks=true, linkcolor=mdxLink,
+  urlcolor=mdxLink, citecolor=mdxLink, filecolor=mdxLink}}
+
+% --- Tablice (mdx.lua ih piše kao longtable/tabular s ovim stilom) ----------
+\usepackage{longtable,array,colortbl}
+\arrayrulecolor{mdxRule}
+\newcommand\mdxTableFont{\fontsize{10}{13}\selectfont
+  \setlength\parskip{0pt}% popisi u ćelijama bez dodatnih razmaka
+  \def\@listi{\leftmargin\leftmargini\topsep\z@\partopsep\z@\parsep\z@\itemsep\z@}%
+  \let\@listI\@listi\@listi}
+\newcommand\mdxTableStretch{1.55}
+\newcommand\mdxCellItem[1]{\hangindent=1.2em\hangafter=1\noindent\makebox[1.2em][l]{#1}}
+\newcommand\mdxHeadCell{\leavevmode\color{mdxHeading}\bfseries
+  \renewcommand\textbf[1]{\mdx@textbf{##1}}}
+
+% --- Slike i potpisi ---------------------------------------------------------------
+\usepackage{float}
+\floatplacement{figure}{H}
+\usepackage{caption}
+\DeclareCaptionFont{mdxmuted}{\color{mdxMuted}}
+\captionsetup{labelformat=empty, font={small,mdxmuted},
+  justification=raggedright, singlelinecheck=false, skip=1.5mm}
+\captionsetup[table]{justification=centering, singlelinecheck=true}
+
+% --- Istaknuti blok, citat i kod -------------------------------------------------
+% S paketom tcolorbox blokovi imaju pozadinu i lijevu crtu kao u CSS-u;
+% bez njega su samo uvučeni.
+\IfFileExists{tcolorbox.sty}{%
+  \usepackage{tcolorbox}%
+  \tcbuselibrary{breakable}%
+  \newtcolorbox{mdxcallout}{breakable, sharp corners, parbox=false,
+    colback=mdxTint, colframe=mdxCyan, coltext=mdxInk, boxrule=0pt, leftrule=3pt,
+    left=4mm, right=4mm, top=3mm, bottom=3mm,
+    before skip=3.5mm, after skip=3.5mm}%
+  \newtcolorbox{mdxcode}{breakable, sharp corners,
+    colback=mdxCode, colframe=mdxCode, coltext=mdxCodeInk, boxrule=0pt, leftrule=3pt,
+    left=4mm, right=4mm, top=2mm, bottom=2mm,
+    before skip=2.5mm, after skip=3.5mm,
+    fontupper=\fontsize{9}{12}\selectfont}%
+}{%
+  \newenvironment{mdxcallout}
+    {\par\begin{list}{}{\leftmargin=5mm\rightmargin=0pt\topsep=2mm}\item\relax}
+    {\end{list}}%
+  \newenvironment{mdxcode}
+    {\par\begin{list}{}{\leftmargin=5mm\rightmargin=0pt\topsep=1.5mm}\item\relax
+     \fontsize{9}{12}\selectfont\color{mdxCodeInk}}
+    {\end{list}}%
+}
+
+% --- Vodoravna crta: ružičasta, kao § crta u Obsidianitu ------------------------
+\newcommand\mdxRuleLine{\par\vspace{2mm}{\color{mdxPink}\hrule height 0.6pt}\vspace{2mm}}
+
+\makeatother

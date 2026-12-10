@@ -1,0 +1,164 @@
+/* Stil obsidianite: tamna stranica i boje teme Obsidianite (Benny Guo, MIT)
+   kako izgleda u Obsidianu, s Appleovim fontovima SF Pro i SF Mono.
+   Raspored je isti kao u stilu tokyo; razlikuju se boje, fontovi i naslovi.
+   Po želji dodajte klasu .callout za istaknuti blok, odnosno
+   .page-break za početak nove stranice pri ispisu. */
+
+:root {
+  --bg: #0f0e16;
+  --ink: #bebebe;
+  --h1: #53b4d2;
+  --heading: #cedbe4;
+  --bold-from: #95c1f8;
+  --bold-to: #d5bbf9;
+  --bold: #b5bef8;
+  --italic: #bb9af7;
+  --cyan: #0fb6d6;
+  --pink: #e0609a;
+  --soft: #7aa2f7;
+  --link: #6bcafb;
+  --muted: #6f6c80;
+  --tint: #181620;
+  --rule: rgba(14, 210, 247, .15);
+  --code: #181620;
+  --code-ink: #cccccc;
+  --head-bg: #0f3f4e;
+}
+
+html, body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 10.5pt/1.43 "SF Pro Text", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+}
+
+body { margin: 0 auto; max-width: 175mm; }
+h1, h2, h3 {
+  font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.15;
+}
+
+h1 {
+  margin: 6mm 0 3mm;
+  font-size: 26pt;
+  color: var(--h1);
+  letter-spacing: -.01em;
+}
+
+/* Naslov dokumenta (title u zaglavlju) */
+header h1.title, body > h1:first-child { margin-top: 0; font-size: 30pt; }
+header p.subtitle, h1 + p.subtitle { color: var(--soft); font-size: 11pt; margin: 0 0 1mm; }
+header { padding-bottom: 2mm; margin-bottom: 5mm; border-bottom: 1px solid var(--pink); }
+
+h2 {
+  margin: 5mm 0 2.5mm;
+  padding-bottom: 1.2mm;
+  font-size: 16pt;
+  color: var(--heading);
+  background-image: linear-gradient(to right, var(--pink), rgba(224, 96, 154, 0) 80%);
+  background-size: 100% 1px;
+  background-position: left bottom;
+  background-repeat: no-repeat;
+}
+
+h3 { margin: 3.5mm 0 1.5mm; font-size: 12.5pt; color: var(--heading); }
+p { margin: 0 0 2.4mm; }
+
+strong {
+  color: var(--bold);
+  background: linear-gradient(62deg, var(--bold-from) 0%, var(--bold-to) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+em { color: var(--italic); }
+mark { background: rgba(244, 86, 157, .25); color: #ffffff; padding: 0 .15em; }
+
+ul, ol { margin: 1.5mm 0 3mm; padding-left: 5mm; }
+li { padding-left: 1mm; margin-bottom: .65mm; }
+li::marker { color: var(--cyan); }
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 3mm 0;
+  font-size: 10pt;
+}
+
+th, td {
+  border-bottom: 1px solid var(--rule);
+  padding: 1.7mm 3mm;
+  text-align: left;
+}
+
+th { background: var(--head-bg); color: var(--heading); font-weight: 600; }
+th strong { -webkit-text-fill-color: currentColor; background: none; color: inherit; }
+tbody tr:nth-child(even) { background: var(--tint); }
+th:last-child, td:last-child { text-align: right; }
+td:last-child { color: var(--heading); font-variant-numeric: tabular-nums; }
+
+p.meta, header p.author, header p.date { margin: 0; color: var(--muted); font-size: 9.5pt; }
+
+img, svg, video { max-width: 100%; height: auto; }
+figure { margin: 3mm 0; }
+figcaption { color: var(--muted); font-size: 9pt; margin-top: 1mm; }
+hr { border: 0; border-top: 1px solid var(--pink); margin: 4mm 0; }
+a { color: var(--link); text-decoration-color: rgba(14, 210, 247, .55); }
+
+code { font: .9em/1.4 "SF Mono", ui-monospace, Menlo, Consolas, monospace; }
+:not(pre) > code {
+  color: rgba(14, 210, 247, .9);
+  background: rgba(14, 210, 247, .05);
+  padding: .1em .3em;
+  border-radius: 3px;
+}
+pre {
+  background: var(--code);
+  color: var(--code-ink);
+  border-left: 3px solid var(--code);
+  padding: 2.5mm 4mm;
+  margin: 2.5mm 0 3.5mm;
+  font-size: 9pt;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  border-radius: 4px;
+}
+pre > code.sourceCode { white-space: pre-wrap; }
+
+.callout, blockquote {
+  background: var(--tint);
+  color: #bdbdbd;
+  border-left: 3px solid var(--cyan);
+  padding: 3mm 4mm;
+  margin: 3.5mm 0 0;
+  break-inside: avoid;
+}
+.callout > :last-child, blockquote > :last-child { margin-bottom: 0; }
+
+@page {
+  size: A4;
+  margin: 15mm 18mm 17mm;
+
+  @bottom-left {
+    content: var(--mdx-footer, "");
+    color: #6f6c80;
+    font: 600 8pt "SF Pro Text", -apple-system, sans-serif;
+  }
+
+  @bottom-right {
+    content: counter(page) " / " counter(pages);
+    color: #6f6c80;
+    font: 8pt "SF Pro Text", -apple-system, sans-serif;
+  }
+}
+
+@media print {
+  html, body { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  body { max-width: none; }
+  h1, h2, h3 { break-after: avoid; }
+  p, li { orphans: 3; widows: 3; }
+  tr { break-inside: avoid; }
+  thead { display: table-header-group; }
+  .page-break { break-before: page; margin-top: 0; }
+}
+
+div.sourceCode, pre.sourceCode { background: var(--code); }

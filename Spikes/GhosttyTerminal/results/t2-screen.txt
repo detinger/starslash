@@ -1,0 +1,5 @@
+󰀵  󱑍 21:04    GhosttyTerminal/results/work dir é ✱    main ? { echo "TERM=$TERM"; echo "COLORTERM=$COLORTERM"; echo "TERM_PROGRAM=$TERM_PROGRAM"; echo "PWD=$PWD"; echo "COLS=$COLUMNS LINES=$LINES"; echo "STTY=$(stty size)"; echo "TTY=$(tty)"; echo "SHELL=$SHELL"; echo "LANG=$LANG"; echo "GHOSTTY_RESOURCES_DIR=$GHOSTTY_RESOURCES_DIR"; echo "TAG=$STARSLASH_TERMINAL_TAG"; echo "ZSH=$ZSH_VERSION"; echo "IA=$([[ -o interactive ]] && echo y) LOGIN=$([[ -o login ]] && echo y)"; infocmp -x xterm-ghostty >/dev/null 2>&1 && echo TERMINFO_OK; echo "TERMINFO=$TERMINFO" ; } > '/Users/etinger/Documents/APPS/starslash/Spikes/GhosttyTerminal/results/t2-env.txt' 2>&1
+ 󰀵  󱑍 21:04    GhosttyTerminal/results/work dir é ✱    main ? printf 'GRID_MARK_%s\n' ✓  漢字
+GRID_MARK_✓
+GRID_MARK_漢字
+ 󰀵  󱑍 21:04    GhosttyTerminal/results/work dir é ✱    main ?
