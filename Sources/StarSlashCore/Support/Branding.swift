@@ -16,7 +16,7 @@ public enum Branding {
     public static let releasesRepository = "detinger/starslash"
     /// Ed25519 public key (base64) of the key updates are signed with; its private key is in the
     /// developer's keychain (Scripts/update-signing.sh). Empty: the app installs no update.
-    public static let updatePublicKey = ""
+    public static let updatePublicKey = "DHJTGFiIcUBCRj2rtL1QeXF6WAw8fZjWIZZOk+jNDtg="
     public static let projectConfigDirectoryName = ".starslash"
     public static let supportDirectoryName = "StarSlash"
     public static let iconAccessibilityLabel = "StarSlash"
