@@ -70,6 +70,34 @@ HTML (the web view), Git, the terminal (Ghostty is in the app).
       290 MB, 50–60 MB zipped); PDF without LaTeX through the web view and the style's
       `style.css` when no LaTeX is installed (LaTeX stays when it is).
 
+#### By hand: releases and going public
+
+- [x] The other Mac follows the squashed history, done 2026-12-10:
+      `git fetch && git reset --hard origin/main`, after checking it had nothing unpushed. Any
+      other clone made before 2026-12-10 needs the same.
+- [ ] A copy of the update signing key in the password manager: `Scripts/update-signing.sh
+      export` prints it. It is secret: it signs the updates every installed copy accepts, and
+      without it they can't take updates any more (README ▸ Releasing).
+- [ ] To publish releases from the other Mac too: there, `Scripts/update-signing.sh import` and
+      paste the key; `Scripts/update-signing.sh public-key` must then print
+      `Branding.updatePublicKey` (`DHJTGF…`). And `gh auth login` there.
+- [ ] Install 0.1.0 from the [release page](https://github.com/detinger/starslash/releases/latest)
+      as a colleague would: download, drag to Applications, Open Anyway (README ▸ Install). Then
+      make StarSlash the app for `.md` files again (Finder ▸ Get Info ▸ Open with ▸ Change All):
+      the bundle identifier changed.
+- [ ] Before making the repository public:
+      - Old commits: the history was squashed on 2026-12-10, but GitHub keeps the earlier
+        commits reachable by their hash. Delete the repository on GitHub and push this one to a
+        new one of the same name (then publish the release again with `Scripts/release.sh`), or
+        ask GitHub Support to remove the unreachable commits.
+      - The commit email: commits show `git config user.email`. To hide it, use GitHub's noreply
+        address (GitHub ▸ Settings ▸ Emails) before further commits, and rewrite the existing ones.
+      - A licence: there is none yet, so the code is all rights reserved.
+- [ ] After making it public: StarSlash ▸ Check for Updates… in 0.1.0 says it is up to date
+      (while private, GitHub answers "not found"), the README's release badge shows the version,
+      and the next release (`Scripts/release.sh 0.1.1`) is offered in the status bar of an
+      installed 0.1.0 and installs.
+
 ### Git worktrees and persistent agent workspaces
 
 Spec: [docs/specs/WORKTREE-SPEC.md](docs/specs/WORKTREE-SPEC.md). One repository, several worktree
