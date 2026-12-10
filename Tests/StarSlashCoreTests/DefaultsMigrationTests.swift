@@ -10,7 +10,7 @@ import Testing
         defaults.setPersistentDomain(["recentURLs": ["/a"], "showSidebar": false], forName: old)
         defaults.setPersistentDomain(["showSidebar": true], forName: new)
 
-        DefaultsMigration.run(current: new, earlier: [old], defaults: defaults)
+        DefaultsMigration.copy(into: new, from: [old], defaults: defaults)
         var domain = defaults.persistentDomain(forName: new) ?? [:]
         #expect(domain["recentURLs"] as? [String] == ["/a"])
         #expect(domain["showSidebar"] as? Bool == true)
@@ -19,9 +19,8 @@ import Testing
         // Only once: what the user removes afterwards stays removed.
         domain["recentURLs"] = nil
         defaults.setPersistentDomain(domain, forName: new)
-        DefaultsMigration.run(current: new, earlier: [old], defaults: defaults)
+        DefaultsMigration.copy(into: new, from: [old], defaults: defaults)
         #expect(defaults.persistentDomain(forName: new)?["recentURLs"] == nil)
 
-        DefaultsMigration.run(current: nil, earlier: [old], defaults: defaults)  // unbundled: nothing
     }
 }

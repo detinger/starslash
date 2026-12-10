@@ -7,11 +7,16 @@ import Foundation
 public enum DefaultsMigration {
     static let marker = "defaultsCopiedFromEarlierIdentifier"
 
-    /// Copies into `current`'s persistent domain; nothing for an unbundled run (no identifier).
-    public static func run(current: String? = Bundle.main.bundleIdentifier,
-                           earlier: [String] = Branding.earlierBundleIdentifiers,
-                           defaults: UserDefaults = .standard) {
-        guard let current else { return }
+    /// For the app itself only: not an unbundled run, nor a copy built with another identifier
+    /// for checks, which must not take the user's open folders and documents.
+    public static func run() {
+        guard let current = Bundle.main.bundleIdentifier, current == Branding.bundleIdentifier else { return }
+        copy(into: current)
+    }
+
+    /// Copies into `current`'s persistent domain.
+    static func copy(into current: String, from earlier: [String] = Branding.earlierBundleIdentifiers,
+                     defaults: UserDefaults = .standard) {
         var domain = defaults.persistentDomain(forName: current) ?? [:]
         guard domain[marker] == nil else { return }
         for name in earlier where name != current {
