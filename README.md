@@ -74,8 +74,8 @@ see [docs/P0-STATUS.md](docs/P0-STATUS.md) for the per-item status. In particula
 StarSlash is the official name ([0006](docs/decisions/0006-official-name.md)). The name, the CLI
 name `starslash` and the bundle identifier are defined once in
 [`Sources/StarSlashCore/Support/Branding.swift`](Sources/StarSlashCore/Support/Branding.swift)
-([0001](docs/decisions/0001-provisional-naming.md)). The bundle identifier
-`local.provisional.starslash` is still a placeholder until a domain-based one is chosen (P5).
+([0001](docs/decisions/0001-provisional-naming.md)). The bundle identifier is
+`io.github.detinger.starslash` ([0011](docs/decisions/0011-bundle-identifier.md)).
 
 ## Requirements
 

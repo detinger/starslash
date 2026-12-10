@@ -5,10 +5,13 @@ import Foundation
 public enum Branding {
     public static let productName = "StarSlash"
     public static let cliName = "starslash"
-    /// Placeholder. Replace with a reverse-DNS identifier based on a domain the developer controls,
-    /// once, before a public release: changing it orphans the user's defaults (decision 0006).
-    /// Must match the value Scripts/build-app.sh writes into Info.plist.
-    public static let bundleIdentifier = "local.provisional.starslash"
+    /// Reverse DNS on the developer's GitHub Pages domain (detinger.github.io), where the app's
+    /// repository and releases are (ADR 0011). Don't change it: the user's defaults, Launch
+    /// Services registrations and folder permissions are keyed to it.
+    /// Scripts/build-app.sh writes it into Info.plist.
+    public static let bundleIdentifier = "io.github.detinger.starslash"
+    /// Identifiers the app had before; their defaults are copied once (`DefaultsMigration`).
+    public static let earlierBundleIdentifiers = ["local.provisional.starslash"]
     public static let projectConfigDirectoryName = ".starslash"
     public static let supportDirectoryName = "StarSlash"
     public static let iconAccessibilityLabel = "StarSlash"

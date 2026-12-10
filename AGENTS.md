@@ -69,7 +69,8 @@ If a task seems to require breaking one of these, stop and report instead.
 ## Branding is centralized
 
 StarSlash is the official product name (docs/decisions/0006-official-name.md); the bundle
-identifier is still a placeholder. The name, the CLI name, the bundle identifier, support/config
+identifier is `io.github.detinger.starslash` (docs/decisions/0011-bundle-identifier.md) and must
+not change again. The name, the CLI name, the bundle identifier, support/config
 folder names and the URL scheme live only in `Sources/StarSlashCore/Support/Branding.swift`. Do not
 hard-code them elsewhere in Swift code. `Scripts/*.sh` read them from that file, and
 `Resources/App/Info.plist.template` uses placeholders. The only expected literal occurrences are

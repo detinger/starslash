@@ -18,7 +18,8 @@ has now decided that StarSlash is the product's official name for the time being
 - The bundle identifier stays the placeholder `local.provisional.starslash` for now. Changing it
   orphans the user's `UserDefaults` (settings, explorer folders) and Launch Services
   registrations, so it changes once, to a reverse-DNS identifier on a domain the developer
-  controls, before a public release (P5).
+  controls, before a public release (P5). Done 2026-12-10:
+  [0011](0011-bundle-identifier.md).
 
 ## Consequences
 

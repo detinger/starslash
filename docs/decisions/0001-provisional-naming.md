@@ -30,3 +30,4 @@ Work must start before naming is settled, and renaming later must not touch the 
 - Changing the bundle identifier later orphans `UserDefaults`, Launch Services registrations and
   any future keychain items keyed to the old identifier; do it before a public release.
 - The final reverse-DNS identifier must be based on a domain the developer controls (P5).
+  Chosen 2026-12-10: `io.github.detinger.starslash` ([0011](0011-bundle-identifier.md)).

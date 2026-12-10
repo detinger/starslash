@@ -5,7 +5,13 @@ import SwiftUI
 @main
 struct StarSlashApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
-    @State private var model = WorkspaceModel.shared
+    @State private var model: WorkspaceModel
+
+    init() {
+        // Before the model reads its defaults.
+        DefaultsMigration.run()
+        _model = State(initialValue: WorkspaceModel.shared)
+    }
 
     var body: some Scene {
         Window(Branding.productName, id: "main") {
