@@ -87,9 +87,12 @@ file `StarSlash-<version>.dmg` under **Assets** (the release's title is the vers
 needs macOS 15 or later on a Mac with Apple Silicon.
 
 1. Open the disk image and drag **StarSlash** onto **Applications**. Then eject the disk image.
-2. Open StarSlash from Applications. **The first time, macOS stops it** (“Apple could not verify
-   ‘StarSlash’ is free of malware…”), because the app isn't notarized by Apple yet. Choose
-   **Done** (not Move to Trash), then:
+2. Open StarSlash from Applications. From 0.1.1 on, releases are signed with a Developer ID and
+   notarized by Apple: macOS only asks once whether to open an app downloaded from the internet
+   (choose **Open**).
+
+   **0.1.0 is not notarized**, so the first time macOS stops it (“Apple could not verify
+   ‘StarSlash’ is free of malware…”). Choose **Done** (not Move to Trash), then:
    - open **System Settings ▸ Privacy & Security** and scroll down to **Security**;
    - click **Open Anyway** next to “‘StarSlash’ was blocked to protect your Mac”, confirm with
      your password or Touch ID, and choose **Open Anyway** once more.
@@ -147,9 +150,9 @@ see [docs/P0-STATUS.md](docs/P0-STATUS.md) for the per-item status. In particula
   ([0005](docs/decisions/0005-terminal.md)); the hand checks (input methods, mouse selection, a
   long interactive agent session) are still open.
 - Cross-device iCloud conflict behaviour (two Macs) is unverified.
-- Releases ([latest](https://github.com/detinger/starslash/releases/latest)) are signed ad hoc,
-  not notarized, so the first open needs Open Anyway ([Install](#install)). A Developer ID
-  signature and notarization are planned ([TODO](TODO.md)).
+- Releases ([latest](https://github.com/detinger/starslash/releases/latest)) from 0.1.1 on are
+  signed with a Developer ID and notarized by Apple; 0.1.0 was signed ad hoc, so its first open
+  needs Open Anyway ([Install](#install)).
 
 StarSlash is the official name ([0006](docs/decisions/0006-official-name.md)). The name, the CLI
 name `starslash` and the bundle identifier are defined once in
@@ -191,9 +194,10 @@ swift test                       # unit tests (StarSlashCoreTests)
 
 | Script | What it does |
 |---|---|
-| `Scripts/build-app.sh [--debug] [--skip-sign]` | Release build (`swift build -c release --arch arm64`) of both executables, assembles `build/StarSlash.app`, ad hoc signs it with the hardened runtime and verifies it. `SCRATCH_PATH` selects the SwiftPM build directory (default `.build`); `VERSION` and `BUILD_NUMBER` override the version. Re-running replaces the bundle. |
-| `Scripts/make-dmg.sh [--build]` | Creates `build/StarSlash-<version>.dmg` (UDZO, volume "StarSlash") with the app and an `/Applications` link, runs `hdiutil verify` and prints the SHA-256. |
-| `Scripts/release.sh VERSION [--notes FILE]` | Builds the app and the disk image for `VERSION`, signs the image for updates and publishes GitHub release `vVERSION` with the image, `.sha256` and `.sig` (see Releasing below). |
+| `Scripts/build-app.sh [--debug] [--skip-sign]` | Release build (`swift build -c release --arch arm64`) of both executables, assembles `build/StarSlash.app`, signs it with the hardened runtime (ad hoc, or `SIGN_IDENTITY`: a Developer ID) and verifies it. `SCRATCH_PATH` selects the SwiftPM build directory (default `.build`); `VERSION` and `BUILD_NUMBER` override the version. Re-running replaces the bundle. |
+| `Scripts/make-dmg.sh [--build] [--notarize]` | Creates `build/StarSlash-<version>.dmg` (UDZO, volume "StarSlash") with the app and an `/Applications` link, signs it with the app's Developer ID when it has one, runs `hdiutil verify` and prints the SHA-256. `--notarize` has Apple notarize the image and staples it. |
+| `Scripts/notarize.sh PATH` | Has Apple notarize an app or disk image signed with a Developer ID (`notarytool`, keychain profile `NOTARY_PROFILE`, default `starslash-notary`), prints Apple's log when it refuses, and staples the ticket. |
+| `Scripts/release.sh VERSION [--notes FILE]` | Builds the app and the disk image for `VERSION` with the keychain's Developer ID, has Apple notarize both, signs the image for updates and publishes GitHub release `vVERSION` with the image, `.sha256` and `.sig` (see Releasing below). |
 | `Scripts/update-signing.sh create\|export\|import\|public-key\|sign\|verify` | The Ed25519 key updates are signed with, kept in the login keychain; `sign FILE` writes `FILE.sig`. |
 | `Scripts/install-cli.sh [--app PATH] [--prefix DIR]` | Optional: symlinks `~/.local/bin/starslash` (or `DIR/bin/starslash`) to `StarSlash.app/Contents/Helpers/starslash`. Never uses sudo and never replaces an existing different command. `--uninstall` removes the link. |
 | `Scripts/make-icon.sh [edge-hex]` | Rebuilds `StarSlash-icon.png` (1024 px master) and `StarSlash.icns` from `StarSlash-icon.svg`, rendering with Quick Look and rasterising each size with Apple's continuous-corner tile. The SVG must be drawn on the macOS icon grid (824/1024 tile, 22.5 % corner radius): macOS 26+ shows an `.icns` full size only when its outline matches that shape, otherwise it puts the art on a gray plate. Even then 16 and 32 px get the plate, as for every `.icns` app; only an Icon Composer icon in `Assets.car` avoids it. Original artwork: `Artwork/original/`. |
@@ -214,8 +218,9 @@ The CLI lives in `Helpers/`, not `MacOS/`, because `StarSlash` and `starslash` c
 one folder on a case-insensitive volume.
 
 To use the built app: `open build/StarSlash.app`, or drag it from the DMG to Applications.
-Because it is ad hoc signed, a downloaded copy is stopped by Gatekeeper the first time: see
-[Install](#install) for Open Anyway.
+Built ad hoc (the default), a copy downloaded on another Mac is stopped by Gatekeeper the first
+time: see [Install](#install) for Open Anyway. Releases are signed with a Developer ID and
+notarized (`Scripts/release.sh`), so they open without it.
 
 ### Releasing
 
@@ -228,11 +233,19 @@ the app updates itself from them ([0012](docs/decisions/0012-releases-and-update
    the next one). To publish from another Mac: `Scripts/update-signing.sh export` here,
    `Scripts/update-signing.sh import` there. Keep a copy somewhere safe: without the key,
    installed copies can't take updates.
-2. **GitHub's command-line tool**, once: `brew install gh`, then `gh auth login`.
-3. **A release**, from a clean `main` that is pushed: `Scripts/release.sh 0.2.0` (with
-   `--notes notes.md` for what's new). It builds the app, makes and signs the disk image, and
-   creates release `v0.2.0` with `StarSlash-0.2.0.dmg`, its `.sha256` and its `.sig`. Installed
-   copies offer it within a day.
+2. **A Developer ID and notarization**, once per Mac that publishes (Apple Developer Program):
+   a "Developer ID Application" certificate with its private key in the login keychain (made at
+   developer.apple.com ▸ Certificates, or exported from the other Mac as a `.p12`), and
+   notarytool's credentials, kept in the keychain under the profile `starslash-notary`:
+   `xcrun notarytool store-credentials starslash-notary --apple-id <Apple ID> --team-id <team>`
+   with an app-specific password from account.apple.com. Neither is in the repository; the
+   scripts find the certificate in the keychain (`SIGN_IDENTITY` picks one of several).
+3. **GitHub's command-line tool**, once: `brew install gh`, then `gh auth login`.
+4. **A release**, from a clean `main` that is pushed: `Scripts/release.sh 0.2.0` (with
+   `--notes notes.md` for what's new). It builds the app signed with the Developer ID, has Apple
+   notarize the app and the disk image (a few minutes each; both stapled), signs the image for
+   updates, and creates release `v0.2.0` with `StarSlash-0.2.0.dmg`, its `.sha256` and its
+   `.sig`. Installed copies offer it within a day.
 
 **Keep the repository outside synced folders** (it lives in `~/Developer/starslash`; share it
 between Macs through git, not iCloud). If it is cloned into iCloud Drive (e.g. `~/Documents` with
@@ -306,8 +319,8 @@ documents do. SVG and HTML files open as text.
 | ⌘+ / ⌘− / ⌘0 | Zoom the whole app |
 | ⌘, | Settings, as a tab |
 
-Settings is a tab among the documents (⌘,, the gear at the bottom of the activity bar, or the
-palette): one page with General, Keyboard Shortcuts and Agents, and a search field at the top
+Settings is a tab among the documents (⌘,, the gear at the bottom of Obsidianite's activity bar,
+or the palette): one page with General, Keyboard Shortcuts and Agents, and a search field at the top
 that keeps only the sections that match (a setting's name, its key in settings.json, or a word
 of its description; for shortcuts, a command's name or its keys). The links beside the search
 field jump to each part; the braces open settings.json. Like the macOS settings windows, the page
@@ -351,8 +364,8 @@ use (an unknown key, a value out of range or of the wrong kind) is listed at the
 General and in Output; its default applies and the entry stays in the file. While the file cannot
 be read at all (half-typed JSON), the settings stay as they were and nothing is written over it;
 a file with comments is read but not rewritten. The keys: `appearance.look` (`"obsidianite"` or
-`"native"`), `appearance.zoom` (0.5–2.5), `editor.fontSize` (10–32), `editor.lineWidth`
-(480–1600), `editor.spellChecking`, `editor.lineNumbers`, `editor.liveMode`, `editor.autosave`,
+`"native"`), `appearance.mode` (the macOS look's `"auto"`, `"light"` or `"dark"`), `appearance.toolbarPreview`, `appearance.toolbarTerminal`, `appearance.toolbarArrange` and `appearance.toolbarExport` (the macOS look's buttons at the top right, true or false), `appearance.zoom` (0.5–2.5), `editor.fontSize` (10–32), `editor.lineWidth`
+(480–1600), `editor.spellChecking`, `editor.lineNumbers`, `editor.autosave`,
 `preview.style` (a style's name, `""` for the default), `preview.monospacedBody`, `terminal.fontSize` (8–28), `terminal.theme`,
 `terminal.fontFamily`, `terminal.lineSpacing` (0–50), `terminal.cursorStyle` (`"block"`, `"bar"`
 or `"underline"`), `terminal.cursorBlink` and `terminal.newTerminals` (`"panel"` or `"editor"`).
@@ -415,10 +428,21 @@ is in the background, the Dock icon bounces once; nothing the terminal printed i
 After a restart, terminals come back stopped; an agent's offers Start Claude Code (or Codex)
 There, so you start it again yourself.
 
-Settings ▸ General ▸ Appearance ▸ Look switches between two skins: Obsidianite (dark, the
-default) and macOS, which follows Light/Dark in System Settings and uses Liquid Glass for the
-sidebar panel, the active tab and the command palette (macOS 26 and later; translucent materials
-on macOS 15), with system colours in the editor, an Apple-coloured terminal and a preview that
+Settings ▸ General ▸ Appearance ▸ Look switches between two skins. Obsidianite (dark, the
+default) is laid out after VS Code, with an activity bar down the window's side. macOS is laid
+out as a Mac app of macOS 26, Light or Dark as Appearance beside Look says (Auto follows System
+Settings): the title bar has no
+bar, the sidebar is solid in the window's grey and runs the window's height up under its
+buttons, as Xcode's navigator does, with its views as a row of icons along its top and each
+view's actions (the Explorer's + for New File, New Folder and Open Folder) in a bar along its
+bottom. The window's title is the document's name, "Edited" while it has changes to save, and
+its folder. The toolbar is laid out as Safari's: only the sidebar's button beside the window's
+buttons; in the middle, where Safari has its address field, the command center shows the
+workspace's name and opens Go to File (⌘P; type `>` for commands); and Preview, Terminal,
+Arrange and Export together at the top right, each of which Settings ▸ Appearance ▸ Toolbar can
+hide (their commands stay in the View and File menus). The sidebar is never narrower than its
+row of icons. Settings is ⌘, (or the app menu). The editor, preview and panel sit edge to edge, tabs show once
+a second one is open, the editor uses system colours, the terminal Apple's and the preview
 follows the system too. An export style chosen for the preview keeps its own colours.
 
 Preview Style in the activity bar shows each style of the library as a card: a short sample
@@ -437,14 +461,6 @@ asks too.
 View ▸ Show Line Numbers (also in the palette and Settings ▸ Editor; off to start) numbers each
 line of the file in the margin left of the text: a wrapped line keeps one number, the caret's line
 is brighter, and the margin grows only as far as the numbers need.
-
-Live editing (View ▸ Live Editing, the activity bar's button under Preview, the palette or
-Settings ▸ Editor; off to start) shows the Markdown as it reads, without opening the preview:
-headings lose their `#`, bold, italic, struck, highlighted and code text lose their markers, links
-show their text, bullets are •, quotes have a bar and rules are a line. Task boxes are check boxes:
-a click ticks or clears one, an edit that Undo takes back. The line with the caret, and every
-line of a selection, shows its Markdown, so you type as in source mode. Nothing in the file
-changes: live editing only draws the same text differently.
 
 Spell checking leaves Markdown that is not prose unmarked: code, link destinations and URLs,
 e-mail addresses, citation keys, footnote labels, math and TeX commands, HTML tags, attributes,
@@ -788,9 +804,11 @@ The Export pane (⇧⌘X) has a tick box per format, PDF ticked to start: tick s
 writes each, beside the document under its name with each format's extension (Choose… picks
 another folder and name). Files that would be replaced are asked about once, together, before
 anything runs. Its Style cards start on the style the preview shows (Preview Style in the
-activity bar) and follow it when you pick another, if that style can write every ticked format;
-the first card is the style used when none is picked ("From note (…)", or Default with the
-library's default style), and only the styles that can write every ticked format are shown.
+activity bar) and follow it when you pick another, if that style can write every ticked format.
+The two are tied: a card picked here is the preview's style too, so the preview shows what is
+exported. The first card is the style used when none is picked ("From note (…)", or Default with
+the library's default style; the preview then shows that style), and only the styles that can
+write every ticked format are shown.
 
 HTML export currently inlines MathJax from a CDN at export time (as `mdx` does), so that format
 needs network access; the in-app preview does not.

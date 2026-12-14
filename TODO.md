@@ -8,7 +8,7 @@ verified is tracked in [docs/P0-STATUS.md](docs/P0-STATUS.md), not here.
 ### Sharing the app with others (asked 2026-12-10)
 
 For now StarSlash is a personal app: `build/StarSlash.app` runs on another Mac (Apple silicon,
-macOS 15+; ad-hoc signed, so the first open needs System Settings ▸ Privacy & Security ▸ Open
+macOS 15+; from 0.1.1 signed with a Developer ID and notarized, so it opens without Open
 Anyway), but its exports rely on things only this Mac has. What a document export uses today:
 
 | Needed for | What | Where it comes from now |
@@ -62,9 +62,12 @@ HTML (the web view), Git, the terminal (Ghostty is in the app).
       the app, the PATH line for `~/.zprofile` when the shell doesn't look there.
 - [x] Bundle identifier `io.github.detinger.starslash`, done 2026-12-10 (ADR 0011), with the
       earlier defaults copied once.
-- [ ] **Planned, to think about:** a Developer ID signature and notarization (Apple Developer
-      Program, US$99 a year), so the first open needs no Open Anyway; `build-app.sh` takes
-      `SIGN_IDENTITY` already, notarization (`notarytool`, stapling) isn't scripted yet.
+- [x] A Developer ID signature and notarization, done 2026-12-14 (from 0.1.1): `release.sh`
+      signs with the keychain's "Developer ID Application" certificate, `notarize.sh` has Apple
+      notarize the app and `make-dmg.sh --notarize` the disk image (both stapled), and
+      Gatekeeper's check runs before publishing. Tried with a 0.0.1 build: both accepted
+      ("Notarized Developer ID"). Updates from 0.1.0 (ad hoc) take it: the updater checks the
+      signature's validity, identifier and version, not who signed.
 - [ ] Later, to decide: a universal build (Intel Macs); Pandoc in the app
       (GPL-2.0-or-later, shipped beside the app's own code with its licence and source; about
       290 MB, 50–60 MB zipped); PDF without LaTeX through the web view and the style's
@@ -80,7 +83,9 @@ HTML (the web view), Git, the terminal (Ghostty is in the app).
       without it they can't take updates any more (README ▸ Releasing).
 - [ ] To publish releases from the other Mac too: there, `Scripts/update-signing.sh import` and
       paste the key; `Scripts/update-signing.sh public-key` must then print
-      `Branding.updatePublicKey` (`DHJTGF…`). And `gh auth login` there.
+      `Branding.updatePublicKey` (`DHJTGF…`). And `gh auth login` there, the Developer ID
+      certificate (export it here from Keychain Access as a `.p12`, import it there) and
+      `xcrun notarytool store-credentials starslash-notary` (README ▸ Releasing).
 - [ ] Install 0.1.0 from the [release page](https://github.com/detinger/starslash/releases/latest)
       as a colleague would: download, drag to Applications, Open Anyway (README ▸ Install). Then
       make StarSlash the app for `.md` files again (Finder ▸ Get Info ▸ Open with ▸ Change All):
@@ -184,6 +189,36 @@ switching workspaces with splits. That completes stage 6; next, stage 7.
       a sidebar below the editor (activity bar on its own), ⌘4, two workspaces with their own
       arrangements and a terminal kept running across switches. **To try by hand**: dragging
       cards and dividers, the wiggle, ⌘Z in arrange mode, the macOS skin.
+- [x] The macOS look laid out as a Mac app of macOS 26 (asked 2026-12-14: "super native, to
+      look like something Apple would build"; Obsidianite unchanged), done 2026-12-14. No visible
+      title bar: the workbench runs up under it, the sidebar is solid in the window's grey, flush
+      with the window's edges and up under its buttons as Xcode's navigator (asked 2026-12-14:
+      "solid, very much like Xcode does it", not floating), the title is the document's name ("— Edited", the close button's dot) and
+      its folder. The sidebar's views are a row of icons along its top (no activity bar), each
+      view's actions a bar along its bottom (the Explorer's: one + menu, Collapse All), workspace
+      folders fold as Mac sidebar sections, folders in the accent colour, headings as written.
+      The toolbar as Safari's (asked 2026-12-14, after trying the buttons in the sidebar's top
+      row: "only the open left side pane should be there"): the sidebar's button alone by the
+      window's buttons, a command center in the middle as Safari's address field and VS Code's
+      (the workspace's name; a click opens Go to File, ⌘P), and Preview, Terminal, Arrange and
+      Export as one group at the top right, each shown or hidden in Settings ▸ Appearance ▸
+      Toolbar (`appearance.toolbar…`; asked 2026-12-14); Settings is ⌘,. The sidebar is never narrower than
+      its row of icons at full size ("so that all the icons are always visible"), nor than the
+      buttons over a sidebar on the right.
+      Editor, preview and panel edge to edge with hairlines; tabs from the second on; a quieter
+      status bar under the editor's side (UTF-8 and LF not shown). Checked by snapshots (light,
+      dark, Outline, Search, Snippets, Terminals, Preview Style, panel, no sidebar, arrange mode;
+      Obsidianite compared pixel by pixel with before). **To look at by hand**: the vibrant sidebar
+      headings (snapshots don't draw them), the toolbar buttons' glass, where
+      the title starts beside the sidebar button, dragging the window by the title bar.
+- [x] The app's own Git glyph (Source Control's icon) wherever Git is shown: the branch in the
+      status bar, Source Control, Terminals, Worktrees, the branch sheets and the palette, in
+      both looks (asked 2026-12-14: "it should be used everywhere for git"); no generic branch
+      symbol left.
+- [x] Light, Dark or Auto for the macOS look: Settings ▸ General ▸ Appearance, beside Look
+      (`appearance.mode`; asked 2026-12-14). Obsidianite stays dark.
+- [ ] Release 0.1.1 with the macOS look and the fix of 0.1.0's crash at launch with the macOS
+      look (f22e630), when the user says so (Scripts/release.sh 0.1.1).
 - [ ] Arranging, not done yet:
       - With the split editor, the preview's share is the editor card's one share (it was 2/3
         for two panes before); a remembered share per editor layout would bring that back.
@@ -288,10 +323,13 @@ switching workspaces with splits. That completes stage 6; next, stage 7.
       step: toggle, undo, the caret revealing its line; switching on and off).
       Not done: front matter folded to one line (it shows as in source mode); IME and VoiceOver
       not checked by hand (the characters are all still there, so VoiceOver reads the Markdown).
-- [ ] Live mode, phase 2: front matter folded to one dimmed line, images drawn below their line
-      at the column's width, math rendered with the preview's KaTeX (to cached images, offline),
-      tables as aligned grids, footnote markers as superscripts, Mermaid diagrams as images.
-      With checks of caret movement, selection across hidden markup, IME, undo and VoiceOver.
+- [x] Live mode **removed** (asked 2026-12-14: "i dont like the live editing feature, i would
+      remove it"): the setting, View ▸ Live Editing, its toolbar and activity-bar buttons, the
+      palette command, `view.liveMode`, `LiveDecorationView` and the highlighter's live rules. A
+      settings.json that still has `editor.liveMode` is read without an issue and the next write
+      drops it (`SettingsCatalog.retired`). Phase 2 is not planned. The editor is source mode only;
+      the preview shows the result. (Phase 1 is in the history before this, if it is ever wanted
+      back.)
 - [x] A table's last column right-aligned only for numbers (done 2026-12-09), in the preview as
       in the library's mdx.lua (PDF, DOCX, HTML; dotfiles 42fac16): the styles' CSS
       right-aligns every last column, so a column of text gets `text-align:left` on its cells
@@ -316,7 +354,9 @@ switching workspaces with splits. That completes stage 6; next, stage 7.
       In the Preview Style sidebar (one column, scrolled to the chosen card), Settings ▸ Preview
       (a grid, instead of the Style popup) and the Export pane (small cards, two to a row: the
       style used when none is picked first, then those that can write every ticked format; the
-      Export button and results stay pinned under the choices).
+      Export button and results stay pinned under the choices). The Export pane's style and the
+      preview's are tied both ways (asked 2026-12-14): a card picked there sets the preview's
+      style (the first card, the one it resolves to), as a Preview Style pick sets the export's.
 - [x] Export formats as tick boxes (done 2026-12-09): PDF, Word (DOCX) and HTML as check boxes
       instead of the Format popup, PDF ticked to start, the last one never unticked
       (`ExportSet` in core, unit-tested; kept as `export.formats`). Several ticked: one Export
