@@ -1,14 +1,17 @@
 #!/usr/bin/env bash
 # Packages build/StarSlash.app into a compressed drag-to-Applications disk image.
 #
-#   Scripts/make-dmg.sh [--build] [--skip-verify]
+#   Scripts/make-dmg.sh [--build] [--skip-verify] [--notarize]
 #
 #   --build        run Scripts/build-app.sh first (extra environment, e.g. SCRATCH_PATH, is passed on)
 #   --skip-verify  do not run `hdiutil verify` on the result
+#   --notarize     have Apple notarize the image and staple it (Scripts/notarize.sh); needs an app
+#                  signed with a Developer ID
 #
 # Output: build/StarSlash-<version>.dmg (UDZO, volume name StarSlash) and a .sha256 file next to it.
-# The image contains the app and a symlink to /Applications. It is ad hoc signed only: it is a
-# local/test container, not a notarized public release (that is a P5 step, see README.md).
+# The image contains the app and a symlink to /Applications. An app signed with a Developer ID
+# (Scripts/release.sh) gets an image signed with the same one; an ad hoc app, an unsigned image
+# for local tests.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -16,11 +19,13 @@ cd "$ROOT"
 
 BUILD_FIRST=0
 VERIFY=1
+NOTARIZE=0
 for arg in "$@"; do
   case "$arg" in
     --build) BUILD_FIRST=1 ;;
     --skip-verify) VERIFY=0 ;;
-    -h|--help) sed -n '2,12p' "$0"; exit 0 ;;
+    --notarize) NOTARIZE=1 ;;
+    -h|--help) sed -n '2,15p' "$0"; exit 0 ;;
     *) echo "error: unknown option $arg" >&2; exit 2 ;;
   esac
 done
@@ -52,6 +57,17 @@ codesign --verify --deep --strict "$STAGING/$PRODUCT_NAME.app" || {
 ln -s /Applications "$STAGING/Applications"
 
 hdiutil create -volname "$PRODUCT_NAME" -srcfolder "$STAGING" -ov -format UDZO -quiet "$DMG"
+
+# The app's Developer ID signs the image too (Gatekeeper checks a downloaded image's signature).
+IDENTITY="$(codesign -dvv "$APP" 2>&1 | sed -n 's/^Authority=\(Developer ID Application: .*\)$/\1/p')"
+if [[ -n "$IDENTITY" ]]; then
+  codesign --force --sign "$IDENTITY" --timestamp "$DMG"
+  codesign --verify --strict "$DMG"
+  echo "codesign (the image, with the app's Developer ID): OK"
+elif (( NOTARIZE )); then
+  echo "error: --notarize needs an app signed with a Developer ID (Scripts/release.sh builds one)" >&2
+  exit 1
+fi
 if (( VERIFY )); then
   hdiutil verify -quiet "$DMG"
   echo "hdiutil verify: OK"
@@ -67,6 +83,9 @@ if (( VERIFY )); then
     exit 1
   fi
 fi
+
+# After stapling, which adds the ticket to the image: the checksum is of the file as published.
+if (( NOTARIZE )); then "$ROOT/Scripts/notarize.sh" "$DMG"; fi
 
 (cd "$ROOT/build" && shasum -a 256 "$(basename "$DMG")" | tee "$(basename "$DMG").sha256")
 echo "==> $DMG ($(du -h "$DMG" | cut -f1))"

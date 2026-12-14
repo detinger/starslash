@@ -7,8 +7,8 @@
 #   SCRATCH_PATH   SwiftPM build directory (default: .build)
 #   VERSION        CFBundleShortVersionString (default: latest git tag "vX.Y.Z", else 0.0.1)
 #   BUILD_NUMBER   CFBundleVersion (default: git commit count, else 1)
-#   SIGN_IDENTITY  codesign identity (default: "-" = ad hoc). Developer ID signing and
-#                  notarization are a later (P5) step and are NOT performed by this script.
+#   SIGN_IDENTITY  codesign identity (default: "-" = ad hoc). Scripts/release.sh gives the
+#                  keychain's "Developer ID Application" one; notarization is Scripts/notarize.sh.
 #   CHECK_BUNDLE_ID  only for checks: builds a copy with this identifier, so its defaults stay
 #                  apart from the app's (default: Branding.bundleIdentifier)
 #
