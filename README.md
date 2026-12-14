@@ -48,6 +48,10 @@ Opinionated means:
 - **It's shared as it is**, in case it's useful to someone else. It may well not suit your
   workflow, and that's fine.
 
+**What's next:** more of the same. The plan is to keep bringing my everyday workflows into the
+app, one at a time, as I need them, so fewer of them need another tool. What's queued up is in
+[TODO.md](TODO.md).
+
 **Coded with Claude.** StarSlash is built with Claude, Anthropic's AI model, in Claude Code. I
 decide what it should do and how it should feel, and test what comes out; Claude writes the
 code, the tests and this documentation.
