@@ -9,6 +9,7 @@ struct ExportPane: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
+            // (No header in the macOS skin: there are no actions.)
             PaneHeader(title: "Export") { EmptyView() }
             if let session = model.activeSession {
                 // A new form per document, so a chosen destination never carries over to another file.
@@ -37,6 +38,8 @@ private struct ExportForm: View {
     @AppStorage("export.engine") private var engine: PDFEngine = .environmentDefault
     /// "" = from the note (mdx-style) or the library's default; starts as the preview's style.
     @State private var styleName: String = ""
+    /// The preview's style was just set by a pick here: its change, coming back, keeps the pick.
+    @State private var pickedHere = false
     /// Save to: the files' folder and name, without the extension (nil: beside the document).
     @State private var chosenBase: URL?
     /// The one file the save panel has already asked about replacing.
@@ -94,12 +97,15 @@ private struct ExportForm: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .onChange(of: storedFormats) { if !styles.contains(where: { $0.name == styleName }) { styleName = "" } }
         // What the preview shows is what is exported: its style, picked in the sidebar, is chosen here
-        // too (when it can write every ticked format), and follows a new pick.
+        // too (when it can write every ticked format), and follows a new pick; one picked here is
+        // the preview's too (`pick`).
         .onAppear {
             followPreviewStyle()
             model.checkExportTools()
         }
-        .onChange(of: model.previewStyleName) { followPreviewStyle() }
+        .onChange(of: model.previewStyleName) {
+            if pickedHere { pickedHere = false } else { followPreviewStyle() }
+        }
         // Back from Terminal, where something may have been installed.
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             model.checkExportTools()
@@ -158,7 +164,7 @@ private struct ExportForm: View {
                 field("Style") {
                     VStack(alignment: .leading, spacing: 8) {
                         StyleCardGrid(choices: styleChoices, selected: styleName.isEmpty ? nil : styleName,
-                                      minimumWidth: 88, compact: true) { styleName = $0 ?? "" }
+                                      minimumWidth: 88, compact: true) { pick($0) }
                         StylesFolderNote()
                     }
                 }
@@ -237,6 +243,16 @@ private struct ExportForm: View {
         case ExportError.pandocFailed: return "LaTeX stopped: a package the style uses is missing (the log is in the Output panel)."
         default: return error.localizedDescription
         }
+    }
+
+    /// A style picked here is the preview's too, so the preview shows what is exported; the first
+    /// card's (the note's style or the library's default) as the style it comes to.
+    private func pick(_ name: String?) {
+        styleName = name ?? ""
+        let shown = name ?? model.styleLibrary?.resolveStyle(explicit: nil, frontMatter: FrontMatter.split(session.text).0)?.name
+        guard let shown, shown != model.previewStyleName else { return }
+        pickedHere = true
+        model.setPreviewStyle(shown)
     }
 
     private func followPreviewStyle() {
