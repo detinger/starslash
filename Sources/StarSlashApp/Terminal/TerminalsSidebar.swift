@@ -67,7 +67,7 @@ private struct WorkspaceHeader: View {
         HStack(spacing: 6) {
             Text(workspace.title).font(model.settings.font(11.5, weight: .semibold))
             if let branch = entry?.branch {
-                Label(branch, systemImage: "arrow.triangle.branch").labelStyle(.titleAndIcon)
+                GitLabel(title: branch, size: 11 * model.settings.zoom).labelStyle(.titleAndIcon)
                     .font(model.settings.font(11))
                     .foregroundStyle(Color.themeSidebarText.opacity(0.6))
             }

@@ -33,7 +33,7 @@ struct BranchSheet: View {
             HStack {
                 Text("Branches of “\(request.root.lastPathComponent)”").font(.title3.bold())
                 Spacer()
-                if let current { Label(current.name, systemImage: "arrow.triangle.branch").foregroundStyle(.secondary) }
+                if let current { GitLabel(title: current.name, size: 13).foregroundStyle(.secondary) }
             }
             TextField("Filter", text: $filter).textFieldStyle(.roundedBorder)
             Group {
@@ -100,7 +100,13 @@ struct BranchSheet: View {
 
     private func row(_ branch: GitBranches.Branch) -> some View {
         HStack(spacing: 8) {
-            Image(systemName: branch.isCurrent ? "checkmark.circle.fill" : branch.isRemote ? "cloud" : "arrow.triangle.branch")
+            Group {
+                if branch.isCurrent || branch.isRemote {
+                    Image(systemName: branch.isCurrent ? "checkmark.circle.fill" : "cloud")
+                } else {
+                    GitIcon(size: 13)
+                }
+            }
                 .foregroundStyle(branch.isCurrent ? Color.accentColor : .secondary)
                 .frame(width: 16)
             Text(branch.name).fontWeight(branch.isCurrent ? .semibold : .regular)

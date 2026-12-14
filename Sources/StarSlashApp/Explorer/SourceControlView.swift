@@ -84,7 +84,7 @@ private struct RepositorySection: View {
             HStack(spacing: 6) {
                 Text(repository.root.lastPathComponent).font(model.settings.font(11, weight: .semibold))
                 if let branch = repository.branch {
-                    Label(branch, systemImage: "arrow.triangle.branch").font(model.settings.font(11))
+                    GitLabel(title: branch, size: 11 * model.settings.zoom).font(model.settings.font(11))
                         .labelStyle(.titleAndIcon)
                         .foregroundStyle(Color.themeSidebarText.opacity(0.6))
                 }
@@ -149,7 +149,12 @@ private struct OperationBanner: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Label(title, systemImage: icon).font(model.settings.font(12)).foregroundStyle(Color.themeSidebarText)
+            Label {
+                Text(title)
+            } icon: {
+                if icon == GitIcon.name { GitIcon(size: 12 * model.settings.zoom) } else { Image(systemName: icon) }
+            }
+            .font(model.settings.font(12)).foregroundStyle(Color.themeSidebarText)
             Text(advice)
                 .fixedSize(horizontal: false, vertical: true)
                 .help("Edit each conflicted file to keep what belongs (remove the <<<<<<< ======= >>>>>>> lines) and stage it.")
@@ -191,7 +196,7 @@ private struct OperationBanner: View {
         case .merge: "arrow.triangle.merge"
         case .cherryPick: "arrow.turn.down.right"
         case .revert: "arrow.uturn.backward"
-        case .rebase: "arrow.triangle.branch"
+        case .rebase: GitIcon.name
         }
     }
 

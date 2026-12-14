@@ -159,7 +159,13 @@ struct PaletteView: View {
 
     private func row(_ item: PaletteItem, selected: Bool, height: CGFloat) -> some View {
         HStack(spacing: 8) {
-            Image(systemName: item.icon)
+            Group {
+                if item.icon == GitIcon.name {
+                    GitIcon(size: 13 * model.settings.zoom)
+                } else {
+                    Image(systemName: item.icon)
+                }
+            }
                 .foregroundStyle(selected ? Color.themeAccent : Color.themeIcon)
                 .frame(width: 18 * model.settings.zoom)
             Text(item.title).lineLimit(1)
@@ -296,7 +302,7 @@ struct PaletteView: View {
             }
             return PaletteItem(
                 id: entry.id,
-                icon: entry.branch == nil ? "folder" : "arrow.triangle.branch",
+                icon: entry.branch == nil ? "folder" : GitIcon.name,
                 title: highlighted(entry.title, (result?.positions ?? []).filter { $0 < titleCount }),
                 subtitle: subtitle, detail: detail.isEmpty ? nil : detail,
                 isEnabled: !entry.isActive
@@ -534,8 +540,8 @@ struct PaletteView: View {
             .init(title: "Show Explorer", icon: "doc.on.doc", shortcut: model.keys.symbols("view.explorer")) { model.sidebarMode = .explorer; model.showSidebar = true },
             .init(title: "Show Outline", icon: "list.bullet.indent", shortcut: model.keys.symbols("view.outline")) { model.sidebarMode = .outline; model.showSidebar = true },
             .init(title: "Show Problems", icon: "exclamationmark.triangle") { model.showProblems() },
-            .init(title: "Show Source Control", icon: "arrow.triangle.branch", shortcut: model.keys.symbols("view.sourceControl")) { model.sidebarMode = .sourceControl; model.showSidebar = true },
-            .init(title: "Branches…", icon: "arrow.triangle.branch", shortcut: model.keys.symbols("git.branches"),
+            .init(title: "Show Source Control", icon: GitIcon.name, shortcut: model.keys.symbols("view.sourceControl")) { model.sidebarMode = .sourceControl; model.showSidebar = true },
+            .init(title: "Branches…", icon: GitIcon.name, shortcut: model.keys.symbols("git.branches"),
                   isEnabled: model.commandRepository != nil) { if let root = model.commandRepository?.root { model.showBranches(in: root) } },
             .init(title: "Repository History…", icon: "clock", shortcut: model.keys.symbols("git.history"),
                   isEnabled: model.commandRepository != nil) { if let root = model.commandRepository?.root { model.showHistory(in: root) } },

@@ -768,7 +768,7 @@ private struct StatusBar: View {
             }
             if let session = model.activeSession {
                 if let branch = model.git.repository(for: session.url)?.branch {
-                    Label(branch, systemImage: "arrow.triangle.branch")
+                    GitLabel(title: branch, size: 11 * model.settings.zoom)
                         .help("Git branch of “\(session.displayName)”")
                 }
                 if let note = model.statusNote {
@@ -800,7 +800,7 @@ private struct StatusBar: View {
                 Text(session.format.lineEnding.rawValue)
             } else {
                 if let root = model.roots.first, let branch = model.git.repository(for: root)?.branch {
-                    Label(branch, systemImage: "arrow.triangle.branch")
+                    GitLabel(title: branch, size: 11 * model.settings.zoom)
                         .help("Git branch of “\(root.lastPathComponent)”")
                 }
                 Spacer()

@@ -43,7 +43,13 @@ private struct WorktreeRow: View {
         let missing = worktree.isPrunable || !FileManager.default.fileExists(atPath: worktree.url.path)
 
         HStack(spacing: 6) {
-            Image(systemName: shown ? "checkmark.circle.fill" : "arrow.triangle.branch").font(model.settings.font(12))
+            Group {
+                if shown {
+                    Image(systemName: "checkmark.circle.fill").font(model.settings.font(12))
+                } else {
+                    GitIcon(size: 12 * model.settings.zoom)
+                }
+            }
                 .foregroundStyle(shown ? Color.themeAccent : Color.themeIcon)
                 .frame(width: 16)
             VStack(alignment: .leading, spacing: 0) {

@@ -247,6 +247,33 @@ private struct ActivityItem: View {
                 case .symbol(let name):
                     Image(systemName: name).font(.system(size: 18 * zoom, weight: .regular))
                 case .sourceControl:
+/// Git, wherever the app shows it (a branch, a repository, Source Control): `SourceControlGlyph`,
+/// the size an SF Symbol would be in text of `size` points.
+struct GitIcon: View {
+    /// What a palette item or command gives as its icon for this one (the rest are SF Symbols).
+    static let name = "starslash.git"
+    let size: CGFloat
+
+    var body: some View {
+        let side = (size * 1.35).rounded()
+        SourceControlGlyph()
+            .stroke(style: StrokeStyle(lineWidth: max(1, side * 0.07), lineCap: .round))
+            .frame(width: side, height: side)
+            .accessibilityHidden(true)
+    }
+}
+
+/// A branch's name (or another Git name) after the Git icon.
+struct GitLabel: View {
+    let title: String
+    /// The text's size in points.
+    let size: CGFloat
+
+    var body: some View {
+        Label { Text(title) } icon: { GitIcon(size: size) }
+    }
+}
+
                     SourceControlGlyph()
                         .stroke(style: StrokeStyle(lineWidth: 1.75 * zoom, lineCap: .round))
                         .frame(width: 25 * zoom, height: 25 * zoom)
