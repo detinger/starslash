@@ -80,10 +80,14 @@ public struct StyleLibrary: Sendable, Equatable {
             candidates.append(executable.deletingLastPathComponent().deletingLastPathComponent()
                 .appendingPathComponent("Resources/Styles"))
         }
-        // <repo>/Sources/StarSlashCore/Export/StyleLibrary.swift → <repo>/Resources/Styles
+        // Debug builds and tests run from the repository: <repo>/Sources/StarSlashCore/Export/
+        // StyleLibrary.swift → <repo>/Resources/Styles. Not in a release: #filePath is the
+        // source's path on the Mac that built it.
+        #if DEBUG
         var repo = URL(fileURLWithPath: #filePath)
         for _ in 0..<4 { repo.deleteLastPathComponent() }
         candidates.append(repo.appendingPathComponent("Resources/Styles"))
+        #endif
         return candidates.lazy.map { StyleFolder(root: $0, origin: .builtIn) }.first { $0.isValid }
     }
 

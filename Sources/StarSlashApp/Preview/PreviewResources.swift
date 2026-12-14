@@ -13,13 +13,19 @@ enum PreviewResources {
            fm.fileExists(atPath: bundled.appendingPathComponent("preview.js").path) {
             return bundled
         }
-        // <repo>/Sources/StarSlashApp/Preview/PreviewResources.swift → <repo>/Resources/Preview
+        // Debug builds run from the repository: <repo>/Sources/StarSlashApp/Preview/
+        // PreviewResources.swift → <repo>/Resources/Preview. Not in a release: #filePath is the
+        // source's path on the Mac that built it.
+        #if DEBUG
         let repo = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent()
             .deletingLastPathComponent()
             .deletingLastPathComponent()
             .deletingLastPathComponent()
         return repo.appendingPathComponent("Resources/Preview", isDirectory: true)
+        #else
+        return Bundle.main.bundleURL.appendingPathComponent("Contents/Resources/Preview", isDirectory: true)
+        #endif
     }()
 
     static let template: String = {

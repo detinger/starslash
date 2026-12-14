@@ -60,6 +60,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// show the generic icon. In that case only, load the icon from the source tree, from the same
     /// places Scripts/build-app.sh copies it from. The built app uses its bundled icon.
     private static func applyDevelopmentIconIfUnbundled() {
+        // Debug builds only: #filePath is the source's path on the Mac that built it, which a
+        // release must not carry.
+        #if DEBUG
         let iconFile = "\(Branding.productName).icns"
         guard Bundle.main.url(forResource: Branding.productName, withExtension: "icns") == nil else { return }
         // <repo>/Sources/StarSlashApp/App/StarSlashApp.swift → <repo>
@@ -74,6 +77,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 return
             }
         }
+        #endif
     }
 
     /// ⌘+ / ⌘= / ⌘− / ⌘0 on any keyboard layout, and before the terminal sees them (Ghostty
