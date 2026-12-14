@@ -58,6 +58,24 @@ import Testing
         for frame in tiny.panes.values { #expect(frame.width >= 0 && frame.height >= 0 && frame.maxX <= 300.5) }
     }
 
+    @Test func aRaisedMinimumWidthHoldsTheSidebarOpen() {
+        // A sidebar stored narrower than the raised minimum is laid out at it, and dragged no narrower.
+        var layout = WorkbenchNode.standard(sidebarWidth: 190, panelSize: 200)
+        let frames = layout.frames(in: window, showing: all, gap: 10, minimumWidths: [.sidebar: 250])
+        #expect(frames.panes[.sidebar]?.width == 250)
+        // Without it, the pane's own minimum (180) holds as before.
+        #expect(layout.frames(in: window, showing: all, gap: 10).panes[.sidebar]?.width == 190)
+        let divider = try! #require(frames.dividers.first { $0.path == [] })
+        #expect(divider.firstRange.lowerBound == 250)
+        layout.resize(divider, firstSize: 200)
+        #expect(layout.frames(in: window, showing: all, gap: 10, minimumWidths: [.sidebar: 250])
+            .panes[.sidebar]?.width == 250)
+        // It is a width: one above the other, the sidebar's height minimum is its own.
+        let stacked = WorkbenchNode.split(.init(.vertical, .pane(.sidebar), .pane(.editor), fixedSize: 50))
+        #expect(stacked.frames(in: window, showing: [.sidebar, .editor], gap: 10,
+                               minimumWidths: [.sidebar: 250]).panes[.sidebar]?.height == 120)
+    }
+
     @Test func draggingADividerSetsTheRightValue() {
         var layout = WorkbenchNode.standard(sidebarWidth: 300, panelSize: 200, previewFraction: 0.5)
         let frames = layout.frames(in: window, showing: all, gap: 10)

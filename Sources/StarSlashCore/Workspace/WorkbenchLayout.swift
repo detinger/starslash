@@ -351,10 +351,13 @@ public struct WorkbenchDivider: Equatable, Sendable {
 
 extension WorkbenchNode {
     /// The frames of the panes in `visible`, in `rect`, with `gap` between neighbours. A pane
-    /// left out gives its room to the other side of its split.
-    public func frames(in rect: CGRect, showing visible: Set<WorkbenchPane>, gap: Double) -> WorkbenchFrames {
+    /// left out gives its room to the other side of its split. `minimumWidths` raises a pane's
+    /// smallest width (the macOS skin's sidebar, which must hold the toolbar's buttons above it).
+    public func frames(in rect: CGRect, showing visible: Set<WorkbenchPane>, gap: Double,
+                       minimumWidths: [WorkbenchPane: Double] = [:]) -> WorkbenchFrames {
         var frames = WorkbenchFrames()
-        place(in: rect, path: [], visible: visible, gap: gap, into: &frames)
+        let sizes = Minimums(visible: visible, gap: gap, widths: minimumWidths)
+        place(in: rect, path: [], sizes: sizes, into: &frames)
         return frames
     }
 
@@ -384,16 +387,28 @@ extension WorkbenchNode {
         }
     }
 
+    /// What `place` lays out by: the shown panes, the gap between them, and raised minimum widths.
+    private struct Minimums {
+        let visible: Set<WorkbenchPane>
+        let gap: Double
+        let widths: [WorkbenchPane: Double]
+
+        func of(_ pane: WorkbenchPane, _ axis: WorkbenchAxis) -> Double {
+            let own = pane.minimum(axis)
+            return axis == .horizontal ? max(own, widths[pane] ?? 0) : own
+        }
+    }
+
     /// The smallest size of the shown panes along `axis`, gaps included.
-    func minimum(_ axis: WorkbenchAxis, _ visible: Set<WorkbenchPane>, gap: Double) -> Double {
+    private func minimum(_ axis: WorkbenchAxis, _ sizes: Minimums) -> Double {
         switch self {
         case .pane(let pane):
-            return visible.contains(pane) ? pane.minimum(axis) : 0
+            return sizes.visible.contains(pane) ? sizes.of(pane, axis) : 0
         case .split(let split):
-            let first = split.first.minimum(axis, visible, gap: gap)
-            let second = split.second.minimum(axis, visible, gap: gap)
-            guard split.first.shows(visible), split.second.shows(visible) else { return max(first, second) }
-            return split.axis == axis ? first + gap + second : max(first, second)
+            let first = split.first.minimum(axis, sizes)
+            let second = split.second.minimum(axis, sizes)
+            guard split.first.shows(sizes.visible), split.second.shows(sizes.visible) else { return max(first, second) }
+            return split.axis == axis ? first + sizes.gap + second : max(first, second)
         }
     }
 
@@ -402,8 +417,8 @@ extension WorkbenchNode {
         (panes.first(where: visible.contains) ?? panes[0]).standardSize(axis)
     }
 
-    private func place(in rect: CGRect, path: WorkbenchPath, visible: Set<WorkbenchPane>, gap: Double,
-                       into frames: inout WorkbenchFrames) {
+    private func place(in rect: CGRect, path: WorkbenchPath, sizes: Minimums, into frames: inout WorkbenchFrames) {
+        let visible = sizes.visible, gap = sizes.gap
         switch self {
         case .pane(let pane):
             if visible.contains(pane) { frames.panes[pane] = rect }
@@ -411,15 +426,15 @@ extension WorkbenchNode {
             let showsFirst = split.first.shows(visible)
             let showsSecond = split.second.shows(visible)
             guard showsFirst, showsSecond else {
-                if showsFirst { split.first.place(in: rect, path: path + [.first], visible: visible, gap: gap, into: &frames) }
-                if showsSecond { split.second.place(in: rect, path: path + [.second], visible: visible, gap: gap, into: &frames) }
+                if showsFirst { split.first.place(in: rect, path: path + [.first], sizes: sizes, into: &frames) }
+                if showsSecond { split.second.place(in: rect, path: path + [.second], sizes: sizes, into: &frames) }
                 return
             }
             let horizontal = split.axis == .horizontal
             let length = Double(horizontal ? rect.width : rect.height)
             let room = max(0, length - gap)
-            let minFirst = split.first.minimum(split.axis, visible, gap: gap)
-            let minSecond = split.second.minimum(split.axis, visible, gap: gap)
+            let minFirst = split.first.minimum(split.axis, sizes)
+            let minSecond = split.second.minimum(split.axis, sizes)
             let growsFirst = split.first.grows(visible)
             let growsSecond = split.second.grows(visible)
             let sizing: WorkbenchDivider.Sizing = growsFirst == growsSecond ? .fraction
@@ -450,8 +465,8 @@ extension WorkbenchNode {
             }
             frames.dividers.append(WorkbenchDivider(path: path, axis: split.axis, rect: gapRect, firstSize: size,
                                                     firstRange: range, room: room, sizing: sizing))
-            split.first.place(in: firstRect, path: path + [.first], visible: visible, gap: gap, into: &frames)
-            split.second.place(in: secondRect, path: path + [.second], visible: visible, gap: gap, into: &frames)
+            split.first.place(in: firstRect, path: path + [.first], sizes: sizes, into: &frames)
+            split.second.place(in: secondRect, path: path + [.second], sizes: sizes, into: &frames)
         }
     }
 }
