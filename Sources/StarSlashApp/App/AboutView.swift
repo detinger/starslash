@@ -44,7 +44,7 @@ struct AboutView: View {
                                  detail: "Ordinary Markdown in your own folders, local or synced. No account, no telemetry.")
                 }
 
-                Text("Built with Swift, SwiftUI and AppKit. Uses Ghostty, swift-markdown (cmark-gfm), KaTeX and Mermaid. Colours after the Obsidianite theme by Benny Guo.")
+                Text("A personal, opinionated editor, built for its author’s workflow and coded with Claude. Built with Swift, SwiftUI and AppKit. Uses Ghostty, swift-markdown (cmark-gfm), KaTeX and Mermaid. Colours after the Obsidianite theme by Benny Guo.")
                     .font(.system(size: 11))
                     .foregroundStyle(Color.themeSidebarText.opacity(0.6))
                     .fixedSize(horizontal: false, vertical: true)

@@ -5,7 +5,7 @@
 <h1 align="center">StarSlash</h1>
 
 <p align="center">
-  <b>A native macOS Markdown workspace for writing, research and AI-agent work.</b><br>
+  <b>A personal, highly opinionated Markdown editor for macOS, built for my own workflow.</b><br>
   Plain Markdown files in ordinary folders: no vault, no database, no account.
 </p>
 
@@ -15,6 +15,7 @@
   <img alt="Swift 6" src="https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white">
   <img alt="Status: Phase 0, early releases" src="https://img.shields.io/badge/status-phase%200%20%C2%B7%20early%20releases-orange">
   <a href="https://github.com/detinger/starslash/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/detinger/starslash?label=release"></a>
+  <img alt="Coded with Claude" src="https://img.shields.io/badge/coded%20with-Claude-D97757?logo=claude&logoColor=white">
 </p>
 
 <p align="center">
@@ -26,6 +27,30 @@
 <p align="center">
   <img src="docs/images/screenshot.png" width="900" alt="StarSlash: explorer, Markdown source and live preview with math, a Mermaid diagram and a table">
 </p>
+
+## Why StarSlash
+
+StarSlash is a personal project: a **highly opinionated** Markdown editor, built around one
+person's way of working. It doesn't try to be everything to everyone.
+
+My writing used to live in too many places: Obsidian for notes, Apple Notes for quick ones, VS
+Code with a stack of plugins for anything technical, Marp for slides, Homebrew tools and my own
+dotfiles to glue it all together, and Typora before any of that. Each was good at something;
+none fit the whole job. StarSlash is the editor I wanted instead: small, fast and native, ready
+to write in the moment a folder opens, with the things I reach for every day built in.
+
+Opinionated means:
+
+- **Features exist because I use them**, and work the way I work: Pandoc export with my own
+  styles, Marp slides, VS Code keys, a terminal for coding agents.
+- **The defaults are mine**: the dark Obsidianite look, autosave on, Markdown as the only
+  format that matters.
+- **It's shared as it is**, in case it's useful to someone else. It may well not suit your
+  workflow, and that's fine.
+
+**Coded with Claude.** StarSlash is built with Claude, Anthropic's AI model, in Claude Code. I
+decide what it should do and how it should feel, and test what comes out; Claude writes the
+code, the tests and this documentation.
 
 ## Key features
 
@@ -111,7 +136,7 @@ The product and engineering plan is [PLAN.md](PLAN.md). Architecture notes are i
 
 ## Status
 
-**Phase 0 (feasibility spike). Not a usable release.** Not every item has passed the P0 gate yet;
+**Phase 0, early releases (0.x).** Usable day to day, but not every item has passed the P0 gate yet;
 see [docs/P0-STATUS.md](docs/P0-STATUS.md) for the per-item status. In particular:
 
 - The embedded Ghostty terminal is in the app and passed the automated part of its gate
