@@ -62,12 +62,12 @@ HTML (the web view), Git, the terminal (Ghostty is in the app).
       the app, the PATH line for `~/.zprofile` when the shell doesn't look there.
 - [x] Bundle identifier `io.github.detinger.starslash`, done 2026-12-10 (ADR 0011), with the
       earlier defaults copied once.
-- [x] A Developer ID signature and notarization, done 2026-12-14 (from 0.1.1): `release.sh`
+- [x] A Developer ID signature and notarization, done 2026-12-14 (0.1.1 on): `release.sh`
       signs with the keychain's "Developer ID Application" certificate, `notarize.sh` has Apple
       notarize the app and `make-dmg.sh --notarize` the disk image (both stapled), and
       Gatekeeper's check runs before publishing. Tried with a 0.0.1 build: both accepted
-      ("Notarized Developer ID"). Updates from 0.1.0 (ad hoc) take it: the updater checks the
-      signature's validity, identifier and version, not who signed.
+      ("Notarized Developer ID"); so was 0.1.1. The updater checks the signature's validity,
+      identifier and version, not who signed.
 - [ ] Later, to decide: a universal build (Intel Macs); Pandoc in the app
       (GPL-2.0-or-later, shipped beside the app's own code with its licence and source; about
       290 MB, 50–60 MB zipped); PDF without LaTeX through the web view and the style's
@@ -86,8 +86,8 @@ HTML (the web view), Git, the terminal (Ghostty is in the app).
       `Branding.updatePublicKey` (`DHJTGF…`). And `gh auth login` there, the Developer ID
       certificate (export it here from Keychain Access as a `.p12`, import it there) and
       `xcrun notarytool store-credentials starslash-notary` (README ▸ Releasing).
-- [ ] Install 0.1.0 from the [release page](https://github.com/detinger/starslash/releases/latest)
-      as a colleague would: download, drag to Applications, Open Anyway (README ▸ Install). Then
+- [ ] Install 0.1.1 from the [release page](https://github.com/detinger/starslash/releases/latest)
+      as a colleague would: download, drag to Applications, open (no Open Anyway). Then
       make StarSlash the app for `.md` files again (Finder ▸ Get Info ▸ Open with ▸ Change All):
       the bundle identifier changed.
 - [ ] Before making the repository public:
@@ -98,10 +98,10 @@ HTML (the web view), Git, the terminal (Ghostty is in the app).
       - The commit email: commits show `git config user.email`. To hide it, use GitHub's noreply
         address (GitHub ▸ Settings ▸ Emails) before further commits, and rewrite the existing ones.
       - A licence: there is none yet, so the code is all rights reserved.
-- [ ] After making it public: StarSlash ▸ Check for Updates… in 0.1.0 says it is up to date
+- [ ] After making it public: StarSlash ▸ Check for Updates… in 0.1.1 says it is up to date
       (while private, GitHub answers "not found"), the README's release badge shows the version,
-      and the next release (`Scripts/release.sh 0.1.1`) is offered in the status bar of an
-      installed 0.1.0 and installs.
+      and the next release (`Scripts/release.sh 0.1.2`) is offered in the status bar of an
+      installed 0.1.1 and installs.
 
 ### Git worktrees and persistent agent workspaces
 
@@ -217,8 +217,9 @@ switching workspaces with splits. That completes stage 6; next, stage 7.
       symbol left.
 - [x] Light, Dark or Auto for the macOS look: Settings ▸ General ▸ Appearance, beside Look
       (`appearance.mode`; asked 2026-12-14). Obsidianite stays dark.
-- [ ] Release 0.1.1 with the macOS look and the fix of 0.1.0's crash at launch with the macOS
-      look (f22e630), when the user says so (Scripts/release.sh 0.1.1).
+- [x] Release 0.1.1, done 2026-12-14: the first release, signed with a Developer ID and
+      notarized, with the macOS look and the fix of its crash at launch (f22e630). 0.1.0 (ad hoc,
+      the crash) was removed with its tag, at the user's wish: 0.1.1 is the first.
 - [ ] Arranging, not done yet:
       - With the split editor, the preview's share is the editor card's one share (it was 2/3
         for two panes before); a remembered share per editor layout would bring that back.

@@ -87,18 +87,8 @@ file `StarSlash-<version>.dmg` under **Assets** (the release's title is the vers
 needs macOS 15 or later on a Mac with Apple Silicon.
 
 1. Open the disk image and drag **StarSlash** onto **Applications**. Then eject the disk image.
-2. Open StarSlash from Applications. From 0.1.1 on, releases are signed with a Developer ID and
-   notarized by Apple: macOS only asks once whether to open an app downloaded from the internet
-   (choose **Open**).
-
-   **0.1.0 is not notarized**, so the first time macOS stops it (“Apple could not verify
-   ‘StarSlash’ is free of malware…”). Choose **Done** (not Move to Trash), then:
-   - open **System Settings ▸ Privacy & Security** and scroll down to **Security**;
-   - click **Open Anyway** next to “‘StarSlash’ was blocked to protect your Mac”, confirm with
-     your password or Touch ID, and choose **Open Anyway** once more.
-
-   This is needed once. Updates installed from inside the app open without it. (In Terminal,
-   `xattr -dr com.apple.quarantine /Applications/StarSlash.app` does the same.)
+2. Open StarSlash from Applications. It is signed with a Developer ID and notarized by Apple:
+   macOS only asks once whether to open an app downloaded from the internet (choose **Open**).
 3. **For export to PDF, Word and HTML** (optional): Pandoc, and LaTeX for PDF, installed with
    Homebrew (see [Requirements](#requirements)). The Export pane says what your Mac is missing,
    with the command to copy. Editing, the preview, slides and the terminal need nothing else.
@@ -150,9 +140,8 @@ see [docs/P0-STATUS.md](docs/P0-STATUS.md) for the per-item status. In particula
   ([0005](docs/decisions/0005-terminal.md)); the hand checks (input methods, mouse selection, a
   long interactive agent session) are still open.
 - Cross-device iCloud conflict behaviour (two Macs) is unverified.
-- Releases ([latest](https://github.com/detinger/starslash/releases/latest)) from 0.1.1 on are
-  signed with a Developer ID and notarized by Apple; 0.1.0 was signed ad hoc, so its first open
-  needs Open Anyway ([Install](#install)).
+- Releases ([latest](https://github.com/detinger/starslash/releases/latest)) are signed with a
+  Developer ID and notarized by Apple.
 
 StarSlash is the official name ([0006](docs/decisions/0006-official-name.md)). The name, the CLI
 name `starslash` and the bundle identifier are defined once in
@@ -219,7 +208,8 @@ one folder on a case-insensitive volume.
 
 To use the built app: `open build/StarSlash.app`, or drag it from the DMG to Applications.
 Built ad hoc (the default), a copy downloaded on another Mac is stopped by Gatekeeper the first
-time: see [Install](#install) for Open Anyway. Releases are signed with a Developer ID and
+time: choose Done, then System Settings ▸ Privacy & Security ▸ Open Anyway (or, in Terminal,
+`xattr -dr com.apple.quarantine StarSlash.app`). Releases are signed with a Developer ID and
 notarized (`Scripts/release.sh`), so they open without it.
 
 ### Releasing

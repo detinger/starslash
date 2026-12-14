@@ -55,4 +55,4 @@ Gatekeeper's check of a Developer ID signature can't tell a real update from a f
 - Releases are ad hoc signed, so a downloaded disk image's app needs **Open Anyway** (System
   Settings ▸ Privacy & Security) the first time. A Developer ID signature and notarization would
   remove that; planned, not decided (TODO).
-- No delta updates: each update downloads the whole disk image (about 20 MB for 0.1.0).
+- No delta updates: each update downloads the whole disk image (about 20 MB for 0.1.1).
