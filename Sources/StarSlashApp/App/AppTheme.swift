@@ -18,6 +18,23 @@ enum AppSkin: String, CaseIterable, Identifiable, Sendable {
     }
 }
 
+/// The macOS look's Light or Dark (Settings ▸ General ▸ Appearance); Obsidianite is always dark.
+enum AppearanceMode: String, CaseIterable, Identifiable, Sendable {
+    /// As System Settings ▸ Appearance says, following it when it changes.
+    case auto
+    case light
+    case dark
+
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .auto: "Auto"
+        case .light: "Light"
+        case .dark: "Dark"
+        }
+    }
+}
+
 /// The app's colour palette, in one place. Each colour resolves for the current skin and, in the
 /// macOS skin, for Light or Dark mode, at the moment it is drawn. Obsidianite values follow the
 /// user's Obsidian theme (Obsidianite by Benny Guo, MIT; see obsi-style.md); the preview page
@@ -25,6 +42,8 @@ enum AppSkin: String, CaseIterable, Identifiable, Sendable {
 enum AppTheme {
     /// Read by the colours' providers while drawing; set on the main thread by `apply(skin:)`.
     nonisolated(unsafe) static var skin: AppSkin = .obsidianite
+    /// The macOS skin's Light or Dark; set by `WorkspaceModel.applySettings`.
+    @MainActor static var mode: AppearanceMode = .auto
 
     /// A colour: a fixed Obsidianite value, or what `native` gives for the appearance it is drawn in.
     private static func color(_ obsidianite: UInt32, native: @escaping @Sendable (_ dark: Bool) -> NSColor) -> NSColor {
@@ -95,12 +114,16 @@ enum AppTheme {
         .monospacedSystemFont(ofSize: size, weight: weight)
     }
 
-    /// Obsidianite is dark only; the macOS skin follows the system's Light/Dark setting.
+    /// Obsidianite is dark only; the macOS skin is Light or Dark as `mode` says (Auto: the system's).
     @MainActor
     static func applyAppearance() {
         // Not before NSApplication exists; applicationDidFinishLaunching applies it again.
         guard let app = NSApp else { return }
-        app.appearance = skin == .obsidianite ? NSAppearance(named: .darkAqua) : nil
+        switch (skin, mode) {
+        case (.obsidianite, _), (.native, .dark): app.appearance = NSAppearance(named: .darkAqua)
+        case (.native, .light): app.appearance = NSAppearance(named: .aqua)
+        case (.native, .auto): app.appearance = nil
+        }
     }
 }
 

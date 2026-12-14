@@ -214,25 +214,7 @@ struct SnippetsSidebar: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            PaneHeader(title: "Snippets") {
-                Button { model.beginNewSnippet() } label: {
-                    Image(systemName: "plus").font(model.settings.font(13))
-                }
-                .help("New Snippet (the editor’s selection becomes its text)")
-                Menu {
-                    Button("New Snippet…") { model.beginNewSnippet() }
-                    Button("Add the Starter Snippets Back") { model.addMissingStarterSnippets() }
-                        .disabled(model.missingStarterSnippets.isEmpty)
-                    Divider()
-                    Button("Show snippets.json in Finder") { model.showSnippetsFile() }
-                } label: {
-                    Image(systemName: "ellipsis").font(model.settings.font(13))
-                }
-                .menuStyle(.borderlessButton)
-                .menuIndicator(.hidden)
-                .fixedSize()
-                .help("More")
-            }
+            if Workbench.headerOnTop { header }
             if let problem = model.snippets.loadError ?? model.snippets.saveError {
                 VStack(alignment: .leading, spacing: 6) {
                     Label(problem, systemImage: "exclamationmark.triangle")
@@ -262,6 +244,30 @@ struct SnippetsSidebar: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 10)
+            // The macOS skin's actions, along the bottom (PaneHeader).
+            if !Workbench.headerOnTop { header }
+        }
+    }
+
+    private var header: some View {
+        PaneHeader(title: "Snippets") {
+            Button { model.beginNewSnippet() } label: {
+                Image(systemName: "plus").font(model.settings.font(13))
+            }
+            .help("New Snippet (the editor’s selection becomes its text)")
+            Menu {
+                Button("New Snippet…") { model.beginNewSnippet() }
+                Button("Add the Starter Snippets Back") { model.addMissingStarterSnippets() }
+                    .disabled(model.missingStarterSnippets.isEmpty)
+                Divider()
+                Button("Show snippets.json in Finder") { model.showSnippetsFile() }
+            } label: {
+                Image(systemName: "ellipsis").font(model.settings.font(13))
+            }
+            .menuStyle(.borderlessButton)
+            .menuIndicator(.hidden)
+            .fixedSize()
+            .help("More")
         }
     }
 

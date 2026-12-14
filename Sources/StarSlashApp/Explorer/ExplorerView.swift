@@ -9,6 +9,8 @@ struct ExplorerView: View {
     @State private var nameField = ""
     /// Selected by `starslash reveal`: shown, not opened.
     @State private var revealed: URL?
+    /// Workspace folders folded away (the macOS skin's sections).
+    @State private var collapsedRoots: Set<URL> = []
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -33,19 +35,18 @@ struct ExplorerView: View {
             }
             WorktreesSection()
             ForEach(model.roots, id: \.self) { root in
-                Section {
-                    DirectoryChildren(directory: root, depth: 0, actions: actions)
-                } header: {
-                    RootHeader(root: root)
-                    .contextMenu {
-                        Button("New File…") { model.beginNewFile(in: root) }
-                        Button("New Folder…") { model.beginNewFolder(in: root) }
-                        Button(model.isFavorite(root) ? "Remove from Favorites" : "Add to Favorites") { model.toggleFavorite(root) }
-                        Button("Reveal in Finder") { NSWorkspace.shared.activateFileViewerSelecting([root]) }
-                        Button("Open Terminal Here") { model.openTerminal(at: root) }
-                        Button("Open in Ghostty App") { ExternalTerminal.open(at: root, model: model) }
-                        Divider()
-                        Button("Remove Folder from Workspace") { model.removeRoot(root) }
+                if Workbench.native {
+                    // A Mac sidebar's section: folds away from its heading (shown on hover).
+                    Section(isExpanded: rootExpansion(root)) {
+                        DirectoryChildren(directory: root, depth: 0, actions: actions)
+                    } header: {
+                        RootHeader(root: root).contextMenu { rootMenu(root) }
+                    }
+                } else {
+                    Section {
+                        DirectoryChildren(directory: root, depth: 0, actions: actions)
+                    } header: {
+                        RootHeader(root: root).contextMenu { rootMenu(root) }
                     }
                 }
             }
@@ -53,7 +54,7 @@ struct ExplorerView: View {
         .listStyle(.sidebar)
         .scrollContentBackground(.hidden)
         .font(model.settings.font(13))
-        .safeAreaInset(edge: .top, spacing: 0) { header }
+        .listPaneHeader { header }
         .onAppear {
             model.roots.forEach { model.directoryCache.load($0) }
             selection = model.activeSession?.url
@@ -90,14 +91,48 @@ struct ExplorerView: View {
 
     private var header: some View {
         PaneHeader(title: "Explorer") {
-            Button { model.beginNewFile() } label: { Image(systemName: "square.and.pencil") }
-                .help(model.keys.label("New File…", "file.newFile"))
-            Button { model.openFolderPanel() } label: { Image(systemName: "folder.badge.plus") }
-                .help(model.keys.label("Open Folder…", "file.open"))
+            if Workbench.native {
+                // One add button for what can be added, as a Mac sidebar's.
+                Menu {
+                    Button("New File…") { model.beginNewFile() }
+                    Button("New Folder…") { model.beginNewFolder() }
+                        .disabled(model.roots.isEmpty)
+                    Divider()
+                    Button("Open Folder…") { model.openFolderPanel() }
+                } label: {
+                    Image(systemName: "plus")
+                }
+                .fixedSize()
+                .help("New File, New Folder or Open Folder")
+            } else {
+                Button { model.beginNewFile() } label: { Image(systemName: "square.and.pencil") }
+                    .help(model.keys.label("New File…", "file.newFile"))
+                Button { model.openFolderPanel() } label: { Image(systemName: "folder.badge.plus") }
+                    .help(model.keys.label("Open Folder…", "file.open"))
+            }
             Button { model.directoryCache.collapseAll() } label: { Image(systemName: "chevron.up.chevron.down") }
                 .help("Collapse All")
                 .disabled(model.directoryCache.expanded.isEmpty)
         }
+    }
+
+    @ViewBuilder
+    private func rootMenu(_ root: URL) -> some View {
+        Button("New File…") { model.beginNewFile(in: root) }
+        Button("New Folder…") { model.beginNewFolder(in: root) }
+        Button(model.isFavorite(root) ? "Remove from Favorites" : "Add to Favorites") { model.toggleFavorite(root) }
+        Button("Reveal in Finder") { NSWorkspace.shared.activateFileViewerSelecting([root]) }
+        Button("Open Terminal Here") { model.openTerminal(at: root) }
+        Button("Open in Ghostty App") { ExternalTerminal.open(at: root, model: model) }
+        Divider()
+        Button("Remove Folder from Workspace") { model.removeRoot(root) }
+    }
+
+    private func rootExpansion(_ root: URL) -> Binding<Bool> {
+        Binding(get: { !collapsedRoots.contains(root) },
+                set: { expanded in
+                    if expanded { collapsedRoots.remove(root) } else { collapsedRoots.insert(root) }
+                })
     }
 
     private var actions: ExplorerActions {
@@ -170,8 +205,10 @@ private struct FileRow: View {
         // sidebar list style pins row text to the system sidebar size, which would ignore the
         // app zoom (a font set on the row is not enough).
         HStack(spacing: 6) {
+            // Folders in the accent colour in the macOS skin, as Finder's and Notes' sidebars.
             Image(systemName: icon).font(model.settings.font(13))
-                .foregroundStyle(entry.isDirectory ? Color.themeChevron : Color.themeSidebarText.opacity(0.7))
+                .foregroundStyle(entry.isDirectory ? (Workbench.native ? Color.themeAccent : Color.themeChevron)
+                                 : Color.themeSidebarText.opacity(0.7))
                 .frame(width: 18 * model.settings.zoom)
             HStack(spacing: 4) {
                 Text(entry.name).lineLimit(1).truncationMode(.middle)

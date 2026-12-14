@@ -11,19 +11,7 @@ struct TerminalsSidebar: View {
     var body: some View {
         let terminals = model.terminals
         VStack(spacing: 0) {
-            PaneHeader(title: "Terminals") {
-                Menu {
-                    ForEach(model.terminalProfiles) { profile in
-                        Button(profile.name) { model.openTerminal(profile) }
-                    }
-                } label: {
-                    Image(systemName: "plus")
-                }
-                .menuStyle(.borderlessButton)
-                .menuIndicator(.hidden)
-                .fixedSize()
-                .help("New terminal in this workspace")
-            }
+            if Workbench.headerOnTop { header }
             if terminals.sessions.isEmpty && terminals.stopped.isEmpty {
                 Text("No terminals. Start one with + (a shell, Claude Code, Codex or your own command); each belongs to the workspace it starts in.")
                     .font(model.settings.font(12))
@@ -53,6 +41,24 @@ struct TerminalsSidebar: View {
                     .padding(.horizontal, 14)
                     .padding(.vertical, 8)
             }
+            // The macOS skin's actions, along the bottom (PaneHeader).
+            if !Workbench.headerOnTop { header }
+        }
+    }
+
+    private var header: some View {
+        PaneHeader(title: "Terminals") {
+            Menu {
+                ForEach(model.terminalProfiles) { profile in
+                    Button(profile.name) { model.openTerminal(profile) }
+                }
+            } label: {
+                Image(systemName: "plus")
+            }
+            .menuStyle(.borderlessButton)
+            .menuIndicator(.hidden)
+            .fixedSize()
+            .help("New terminal in this workspace")
         }
     }
 }

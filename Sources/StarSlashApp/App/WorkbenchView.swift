@@ -7,34 +7,49 @@ import SwiftUI
 /// cards, and the dividers between them. Every pane keeps its place in the view tree wherever it
 /// is shown, so moving one keeps its views (the editor's text view, the one preview, terminals).
 /// In arrange mode the panes are cards to drag instead (`ArrangeLayer`).
+///
+/// The macOS skin's workbench reaches up under the title bar (ContentView lets it): the solid
+/// sidebar goes up under the window's buttons when it runs the window's height, the document's title
+/// goes in the title bar's row, and the status bar is under the editor's side only.
 struct WorkbenchView: View {
     @Environment(WorkspaceModel.self) private var model
+    /// The height of the title bar it reaches up under (the macOS skin's; 0 in Obsidianite).
+    var titleBar: CGFloat = 0
+    /// Where the macOS skin's toolbar buttons are; the title keeps clear of them.
+    var toolbar = ToolbarEdges()
 
     var body: some View {
         GeometryReader { geometry in
-            let layout = WorkbenchGeometry(model: model, size: geometry.size)
+            let native = Workbench.native
+            let layout = WorkbenchGeometry(model: model, size: geometry.size, titleBar: native ? titleBar : 0,
+                                           toolbar: toolbar)
             ZStack(alignment: .topLeading) {
                 if model.isArranging {
-                    ActivityBar()
-                        .padding(Workbench.native ? 6 : 0)
-                        .workbenchCard(sidebar: true)
-                        .disabled(true)
-                        .opacity(0.5)
-                        .place(layout.activityBar)
+                    if !native {
+                        ActivityBar()
+                            .workbenchCard(sidebar: true)
+                            .disabled(true)
+                            .opacity(0.5)
+                            .place(layout.activityBar)
+                    }
                     ArrangeLayer(frames: layout.frames.panes, bounds: layout.tree)
                 } else {
-                    if layout.merged, let sidebar = layout.frames.panes[.sidebar] {
+                    if native {
+                        if let card = layout.sidebarCard {
+                            NativeSidebarCard(topInset: layout.sidebarTopInset,
+                                              edge: layout.merged ? layout.side : nil)
+                                .place(card)
+                        }
+                    } else if layout.merged, let sidebar = layout.frames.panes[.sidebar] {
                         // One card, as the activity bar and sidebar always were at the window's edge.
                         SidebarCard(side: layout.side)
                             .place(layout.activityBar.union(sidebar))
                     } else {
                         ActivityBar()
-                            .padding(Workbench.native ? 6 : 0)
                             .workbenchCard(sidebar: true)
                             .place(layout.activityBar)
                         if let sidebar = layout.frames.panes[.sidebar] {
                             SidebarPane()
-                                .padding(Workbench.native ? 6 : 0)
                                 .workbenchCard(sidebar: true)
                                 .place(sidebar)
                         }
@@ -50,16 +65,21 @@ struct WorkbenchView: View {
                     }
                 }
                 ForEach(layout.frames.dividers, id: \.path) { divider in
-                    WorkbenchDividerView(divider: divider)
+                    WorkbenchDividerView(divider: divider, showsLine: layout.showsLine(divider))
+                }
+                if native {
+                    WindowTitle()
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .allowsHitTesting(false)
+                        .place(layout.titleRow)
+                    StatusBar().place(layout.statusBar)
                 }
             }
             .coordinateSpace(.named(WorkbenchGeometry.space))
-            .overlay(alignment: .top) {
+            .overlay(alignment: .topLeading) {
                 if model.isArranging {
                     ArrangeBar()
-                        .frame(height: WorkbenchGeometry.arrangeBarHeight - Workbench.gap)
-                        .padding(.leading, layout.side == .leading ? layout.activityBar.width + Workbench.gap : 0)
-                        .padding(.trailing, layout.side == .trailing ? layout.activityBar.width + Workbench.gap : 0)
+                        .place(layout.arrangeBar)
                         .transition(.move(edge: .top).combined(with: .opacity))
                 }
             }
@@ -72,27 +92,108 @@ struct WorkbenchGeometry {
     static let space = "workbench"
     /// Arrange mode's bar, above the cards.
     static let arrangeBarHeight: CGFloat = 52
-    /// The side of the window the activity bar is on: the sidebar's.
+    /// The side of the window the sidebar is on (Obsidianite's activity bar with it).
     let side: WorkbenchEdge
+    /// Obsidianite's activity bar; empty in the macOS skin, which has none.
     let activityBar: CGRect
-    /// The activity bar and the sidebar in one card: the sidebar spans the window's height at the
-    /// activity bar's side.
+    /// The sidebar spans the window's height at its side: Obsidianite puts the activity bar and
+    /// the sidebar in one card, the macOS skin takes the sidebar up under the window's buttons.
     let merged: Bool
     /// Where the arrangement's panes go.
     let tree: CGRect
     let frames: WorkbenchFrames
+    /// Arrange mode's bar.
+    let arrangeBar: CGRect
+    /// The macOS skin's sidebar: its pane, or the window's height at its side when `merged`.
+    var sidebarCard: CGRect?
+    /// How far down the sidebar its content starts: below the window's buttons when it reaches
+    /// the window's top.
+    var sidebarTopInset: CGFloat = 0
+    /// The macOS skin's title, in the title bar's row beside the sidebar.
+    var titleRow: CGRect = .zero
+    /// The macOS skin's status bar, under the panes beside the sidebar.
+    var statusBar: CGRect = .zero
+    /// The panes touch, with hairlines between (the macOS skin, but for arrange mode's cards).
+    var panesTouch = false
 
+    /// `titleBar`: the height of the title bar the macOS skin's workbench reaches up under;
+    /// `toolbar`: where its toolbar buttons are.
     @MainActor
-    init(model: WorkspaceModel, size: CGSize) {
-        let native = Workbench.native
-        let bar = 48 * model.settings.zoom
-        let gap = Workbench.gap
+    init(model: WorkspaceModel, size: CGSize, titleBar: CGFloat = 0, toolbar: ToolbarEdges = ToolbarEdges()) {
         let side = model.workbench.horizontalSide(of: .sidebar)
         let visible = model.shownPanes
-        // In one card: the bar, the card's padding and the line before the sidebar; alone: the
-        // bar in its own card and a gap.
-        let mergedInset = bar + (native ? 6 : 0) + (native ? 0.5 : 1)
-        let aloneWidth = bar + (native ? 12 : 0)
+        self.side = side
+        if Workbench.native {
+            let arranging = model.isArranging
+            let gap = arranging ? Workbench.gap : Workbench.paneGap
+            let margin = arranging ? Workbench.gap : 0
+            let bottom = size.height - Workbench.statusBarHeight * model.settings.zoom
+            // A point below the title bar: a scroll view touching it (the tab bar's) would reach
+            // up under it, for the scroll edge effect there is no need of.
+            let top = titleBar + 1 + (arranging ? Self.arrangeBarHeight : 0)
+            let tree = CGRect(x: margin, y: top, width: max(0, size.width - 2 * margin),
+                              height: max(0, bottom - top - margin))
+            // The sidebar is never narrower than its row of icons at full size, nor, at the
+            // window's top, than the toolbar's buttons over it (they would else hang over the editor).
+            let hasButtons = !NativeToolbar.shownButtons(model.settings).isEmpty
+            var minimum = Double(NavigatorBar.fullWidth(zoom: model.settings.zoom))
+            var frames = model.workbench.frames(in: tree, showing: visible, gap: Double(gap),
+                                                minimumWidths: [.sidebar: minimum])
+            if let sidebar = frames.panes[.sidebar], sidebar.minY <= tree.minY + 0.5 {
+                // The window's and the sidebar's buttons over a sidebar on the left; Preview,
+                // Terminal, Arrange and Export over one on the right.
+                var buttons: CGFloat = 0
+                if side == .leading, sidebar.minX <= tree.minX + 0.5 {
+                    buttons = toolbar.leadingEnd + 12 - sidebar.minX
+                } else if side == .trailing, sidebar.maxX >= tree.maxX - 0.5, hasButtons,
+                          let start = toolbar.trailingStart {
+                    buttons = sidebar.maxX - start + 12
+                }
+                if Double(buttons) > minimum {
+                    minimum = Double(buttons)
+                    frames = model.workbench.frames(in: tree, showing: visible, gap: Double(gap),
+                                                    minimumWidths: [.sidebar: minimum])
+                }
+            }
+            var merged = false
+            var card: CGRect?
+            if !arranging, let sidebar = frames.panes[.sidebar] {
+                let atLeft = sidebar.minX <= tree.minX + 0.5, atRight = sidebar.maxX >= tree.maxX - 0.5
+                let atTop = sidebar.minY <= tree.minY + 0.5, atBottom = sidebar.maxY >= tree.maxY - 0.5
+                merged = (side == .leading ? atLeft : atRight) && atTop && atBottom
+                // The window's height when it runs the tree's, beside the title and the status bar,
+                // as Xcode's navigator does; else its pane, as any other.
+                card = merged ? CGRect(x: sidebar.minX, y: 0, width: sidebar.width, height: size.height) : sidebar
+            }
+            self.merged = merged
+            self.tree = tree
+            self.frames = frames
+            self.activityBar = .zero
+            self.arrangeBar = CGRect(x: Workbench.gap, y: titleBar, width: max(0, size.width - 2 * Workbench.gap),
+                                     height: Self.arrangeBarHeight - Workbench.gap)
+            self.sidebarCard = card
+            self.panesTouch = !arranging
+            self.sidebarTopInset = merged ? titleBar : 0
+            // Beside the sidebar when it reaches the top, and after the sidebar's button by the
+            // window's; before the buttons at the window's other end and a sidebar there.
+            let leadingCard = merged && side == .leading ? card : nil
+            let trailingCard = merged && side == .trailing ? card : nil
+            let titleStart = max(leadingCard.map { $0.maxX + 16 } ?? 0, toolbar.leadingEnd + 16)
+            let buttonsStart = hasButtons ? toolbar.trailingStart ?? size.width - 200 : size.width
+            var titleEnd = min(trailingCard.map { $0.minX } ?? size.width, buttonsStart) - 16
+            // And before the command center in the middle.
+            if let center = toolbar.centerStart, center > titleStart { titleEnd = min(titleEnd, center - 16) }
+            self.titleRow = CGRect(x: titleStart, y: 0, width: max(0, titleEnd - titleStart), height: titleBar)
+            let statusStart = leadingCard.map { $0.maxX } ?? 0
+            let statusEnd = trailingCard.map { $0.minX } ?? size.width
+            self.statusBar = CGRect(x: statusStart, y: bottom, width: max(0, statusEnd - statusStart),
+                                    height: size.height - bottom)
+            return
+        }
+        let bar = 48 * model.settings.zoom
+        let gap = Workbench.gap
+        // In one card: the bar and the line before the sidebar; alone: the bar in its own card and a gap.
+        let mergedInset = bar + 1
         let top = model.isArranging ? Self.arrangeBarHeight : 0
         func rect(inset: CGFloat) -> CGRect {
             CGRect(x: side == .leading ? inset : 0, y: top, width: max(0, size.width - inset), height: max(0, size.height - top))
@@ -105,15 +206,28 @@ struct WorkbenchGeometry {
             merged = atEdge && sidebar.minY <= tree.minY + 0.5 && sidebar.maxY >= tree.maxY - 0.5
         }
         if !merged {
-            tree = rect(inset: aloneWidth + gap)
+            tree = rect(inset: bar + gap)
             frames = model.workbench.frames(in: tree, showing: visible, gap: Double(gap))
         }
-        let barWidth = merged ? mergedInset : aloneWidth
-        self.side = side
+        let barWidth = merged ? mergedInset : bar
         self.merged = merged
         self.tree = tree
         self.frames = frames
         self.activityBar = CGRect(x: side == .leading ? 0 : size.width - barWidth, y: 0, width: barWidth, height: size.height)
+        let barInset = side == .leading ? barWidth + gap : 0
+        self.arrangeBar = CGRect(x: barInset, y: 0, width: max(0, size.width - barWidth - gap),
+                                 height: Self.arrangeBarHeight - gap)
+    }
+
+    /// Whether a divider draws a hairline (the macOS skin's panes touch): not along a sidebar that
+    /// runs the window's height, which draws its own edge from the window's top to its bottom.
+    /// (One that only ends at the sidebar, as between the editor and a panel below it, does.)
+    func showsLine(_ divider: WorkbenchDivider) -> Bool {
+        guard panesTouch, !frames.panes.isEmpty else { return false }
+        guard merged, let sidebar = frames.panes[.sidebar] else { return true }
+        let sideBySide = divider.axis == .horizontal
+        let overlap = divider.rect.insetBy(dx: sideBySide ? -1 : 0, dy: sideBySide ? 0 : -1).intersection(sidebar)
+        return (sideBySide ? overlap.height : overlap.width) <= 1
     }
 }
 
@@ -125,7 +239,7 @@ extension View {
     }
 }
 
-/// The activity bar and the sidebar in one card, the bar on the window's side.
+/// The activity bar and the sidebar in one card, the bar on the window's side (Obsidianite).
 private struct SidebarCard: View {
     let side: WorkbenchEdge
 
@@ -141,17 +255,36 @@ private struct SidebarCard: View {
                 SidebarPane().frame(maxWidth: .infinity)
             }
         }
-        // Obsidianite: the editor's dark, told apart only by the outline, as in VS Code. macOS:
-        // a floating glass panel, its content inset from the glass edge.
-        .padding(Workbench.native ? 6 : 0)
+        // The editor's dark, told apart only by the outline, as in VS Code.
         .workbenchCard(sidebar: true)
     }
 
-    @ViewBuilder private var line: some View {
-        if Workbench.native {
-            Rectangle().fill(Color.themePaneBorder.opacity(0.5)).frame(width: 0.5).padding(.vertical, 12)
-        } else {
-            Rectangle().fill(Color.themePaneBorder).frame(width: 1)
+    private var line: some View {
+        Rectangle().fill(Color.themePaneBorder).frame(width: 1)
+    }
+}
+
+/// The macOS skin's sidebar: solid, in the window's grey, its views as icons along its top. When
+/// it runs the window's height (`edge` is its side) its top is under the window's buttons, its
+/// content starts below, and a hairline runs the window's height where it meets the panes, as
+/// Xcode's navigator does.
+private struct NativeSidebarCard: View {
+    let topInset: CGFloat
+    var edge: WorkbenchEdge?
+
+    var body: some View {
+        VStack(spacing: 0) {
+            NavigatorBar()
+            SidebarPane().frame(maxHeight: .infinity)
+        }
+        .padding(.top, topInset)
+        .padding(.horizontal, 4)
+        .padding(.bottom, 6)
+        .workbenchCard(sidebar: true)
+        .overlay(alignment: edge == .trailing ? .leading : .trailing) {
+            if edge != nil {
+                Rectangle().fill(Color.themePaneBorder).frame(width: 1)
+            }
         }
     }
 }
@@ -161,6 +294,8 @@ private struct SidebarCard: View {
 struct WorkbenchDividerView: View {
     @Environment(WorkspaceModel.self) private var model
     let divider: WorkbenchDivider
+    /// A hairline between panes that touch (the macOS skin).
+    var showsLine = false
     @State private var start: WorkbenchDivider?
     @State private var hovering = false
 
@@ -171,6 +306,11 @@ struct WorkbenchDividerView: View {
         let rect = divider.rect.insetBy(dx: sideBySide ? -1.5 : 0, dy: sideBySide ? 0 : -1.5)
         ZStack {
             Color.clear
+            if showsLine {
+                Rectangle()
+                    .fill(Color.themePaneBorder)
+                    .frame(width: sideBySide ? 1 : nil, height: sideBySide ? nil : 1)
+            }
             Capsule()
                 .fill(Color.themeAccent)
                 .frame(width: sideBySide ? 4 : 36, height: sideBySide ? 36 : 4)

@@ -380,10 +380,10 @@ struct BottomPanel: View {
         VStack(spacing: 0) {
             HStack {
                 ForEach(BottomPanelTab.allCases) { tab in
-                    Button(tab.rawValue.uppercased()) { model.bottomPanelTab = tab }
+                    Button(Workbench.native ? tab.rawValue : tab.rawValue.uppercased()) { model.bottomPanelTab = tab }
                         .buttonStyle(.plain)
-                        .font(model.settings.font(11, weight: .semibold))
-                        .tracking(0.6)
+                        .font(model.settings.font(Workbench.native ? 12 : 11, weight: .semibold))
+                        .tracking(Workbench.native ? 0 : 0.6)
                         .foregroundStyle(model.bottomPanelTab == tab ? Color.themeText : Color.themeSidebarText.opacity(0.6))
                         .padding(.horizontal, 6)
                         .frame(maxHeight: .infinity)

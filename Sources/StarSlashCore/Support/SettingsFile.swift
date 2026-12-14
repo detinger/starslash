@@ -97,8 +97,19 @@ public enum SettingsCatalog {
     /// Every setting the file can hold, in the order Settings shows them.
     public static let all: [SettingDefinition] = [
         .init("appearance.look", "Appearance", "Look",
-              "obsidianite: dark at all times, flat cards. native: macOS colours that follow Light/Dark, Liquid Glass.",
+              "obsidianite: dark at all times, flat cards. native: macOS colours, Light or Dark as appearance.mode says.",
               .choice(["obsidianite", "native"]), .text("obsidianite")),
+        .init("appearance.mode", "Appearance", "Appearance",
+              "The macOS look's Light or Dark: auto follows System Settings. Obsidianite is dark at all times.",
+              .choice(["auto", "light", "dark"]), .text("auto")),
+        .init("appearance.toolbarPreview", "Appearance", "Toolbar: Preview",
+              "The macOS look's Preview button at the top right (the command stays in the View menu).", .bool, .bool(true)),
+        .init("appearance.toolbarTerminal", "Appearance", "Toolbar: Terminal",
+              "The macOS look's Terminal button at the top right.", .bool, .bool(true)),
+        .init("appearance.toolbarArrange", "Appearance", "Toolbar: Arrange",
+              "The macOS look's Arrange Workspace button at the top right.", .bool, .bool(true)),
+        .init("appearance.toolbarExport", "Appearance", "Toolbar: Export",
+              "The macOS look's Export button at the top right.", .bool, .bool(true)),
         .init("appearance.zoom", "Appearance", "Zoom",
               "Scales the editor, preview, terminal and sidebars (1 is 100 %; ⌘+ and ⌘− change it).",
               .number(0.5...2.5), .number(1)),
@@ -142,6 +153,12 @@ public enum SettingsCatalog {
     public static func definition(_ key: String) -> SettingDefinition? { byKey[key] }
 
     private static let byKey = Dictionary(uniqueKeysWithValues: all.map { ($0.key, $0) })
+
+    /// Settings the app had and no longer has: a file that still holds one is read without a word
+    /// about it, and the next write leaves it out.
+    public static let retired: Set<String> = [
+        "editor.liveMode",  // Live editing, removed 2026-12-14
+    ]
 }
 
 /// An entry of the file that could not be used as it is.
@@ -153,12 +170,6 @@ public struct SettingsIssue: Equatable, Sendable, CustomStringConvertible {
 
 public struct SettingsFile: Equatable, Sendable {
     public static let fileName = "settings.json"
-
-    /// Settings the app had and no longer has: a file that still holds one is read without a word
-    /// about it, and the next write leaves it out.
-    public static let retired: Set<String> = [
-        "editor.liveMode",  // Live editing, removed 2026-12-14
-    ]
 
     /// Values that differ from the defaults.
     public private(set) var values: [String: SettingValue] = [:]

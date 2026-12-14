@@ -81,6 +81,17 @@ enum DebugSnapshot {
                 }
             }
         }
+        // STARSLASH_SNAPSHOT_WIDTH=points makes the window that wide (down to its minimum).
+        if let width = ProcessInfo.processInfo.environment["STARSLASH_SNAPSHOT_WIDTH"].flatMap(Double.init) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+                MainActor.assumeIsolated {
+                    guard let window = NSApp.windows.first(where: { $0.isVisible && $0.sheetParent == nil }) else { return }
+                    var frame = window.frame
+                    frame.size.width = max(width, window.minSize.width)
+                    window.setFrame(frame, display: true)
+                }
+            }
+        }
         // STARSLASH_SNAPSHOT_SIDEBAR=explorer|outline|previewStyle|export picks the sidebar view.
         if let raw = ProcessInfo.processInfo.environment["STARSLASH_SNAPSHOT_SIDEBAR"],
            let mode = WorkspaceModel.SidebarMode(rawValue: raw) {
@@ -510,14 +521,63 @@ enum DebugSnapshot {
     }
 
     static func capture(_ window: NSWindow, to url: URL) async {
+        // STARSLASH_SNAPSHOT_SCREEN=1: the window as the screen shows it, with Liquid Glass,
+        // materials and the desktop behind (cacheDisplay draws none of those). Needs Screen
+        // Recording permission for whatever started the app.
+        if ProcessInfo.processInfo.environment["STARSLASH_SNAPSHOT_SCREEN"] == "1" {
+            let result = try? await ProcessRunner.run(executable: URL(fileURLWithPath: "/usr/sbin/screencapture"),
+                                                      arguments: ["-x", "-o", "-l\(window.windowNumber)", url.path],
+                                                      timeout: .seconds(20))
+            FileHandle.standardError.write(Data("snapshot: screencapture exit \(result?.exitCode ?? -1) \(result?.stderrText ?? "")\n".utf8))
+            return
+        }
         guard let frameView = window.contentView?.superview else { return }
+        // STARSLASH_SNAPSHOT_VIEWS_AT=x,y (points from the window's top left): the views there,
+        // innermost last, to find what draws a part of a capture.
+        if let spec = ProcessInfo.processInfo.environment["STARSLASH_SNAPSHOT_VIEWS_AT"] {
+            let numbers = spec.split(separator: ",").compactMap { Double($0) }
+            if numbers.count == 2 {
+                let point = NSPoint(x: numbers[0], y: frameView.bounds.height - numbers[1])
+                for view in allSubviews(of: frameView)
+                where !view.isHiddenOrHasHiddenAncestor && view.convert(view.bounds, to: frameView).contains(point) {
+                    let frame = view.convert(view.bounds, to: frameView)
+                    FileHandle.standardError.write(Data("snapshot: view \(type(of: view)) \(frame) layer \(view.layer.map { "\(type(of: $0)) bg \(String(describing: $0.backgroundColor))" } ?? "none")\n".utf8))
+                    func layers(_ layer: CALayer, _ depth: Int) {
+                        for sub in layer.sublayers ?? [] where depth < 4 {
+                            FileHandle.standardError.write(Data("snapshot:   \(String(repeating: "  ", count: depth))layer \(type(of: sub)) \(sub.name ?? "") \(sub.frame) hidden \(sub.isHidden) bg \(sub.backgroundColor.map { "\($0.components ?? [])" } ?? "nil")\n".utf8))
+                            layers(sub, depth + 1)
+                        }
+                    }
+                    if view is NSScrollView, let layer = view.layer { layers(layer, 0) }
+                }
+            }
+        }
         let bounds = frameView.bounds
         guard let rep = frameView.bitmapImageRepForCachingDisplay(in: bounds) else { return }
         frameView.cacheDisplay(in: bounds, to: rep)
 
+        // SwiftUI's scroll views (a tab bar touching nothing but the window's background) come out
+        // of cacheDisplay as holes: put the drawing on the window's background, then each such
+        // scroll view's content where it is. (The window's own background colour is clear.)
         let image = NSImage(size: bounds.size)
-        image.addRepresentation(rep)
         image.lockFocus()
+        AppTheme.background.setFill()
+        bounds.fill()
+        rep.draw(in: bounds, from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: false, hints: nil)
+        for scrollView in allSubviews(of: frameView).compactMap({ $0 as? NSScrollView })
+        where !scrollView.isHiddenOrHasHiddenAncestor && "\(type(of: scrollView))".contains("HostingScrollView") {
+            let clip = scrollView.contentView
+            // Only where cacheDisplay left a hole (its middle is transparent).
+            let frame = clip.convert(clip.bounds, to: frameView)
+            let scale = CGFloat(rep.pixelsWide) / bounds.width
+            let pixelX = Int(frame.midX * scale), pixelY = Int((frameView.isFlipped ? frame.midY : bounds.height - frame.midY) * scale)
+            guard (0..<rep.pixelsWide).contains(pixelX), (0..<rep.pixelsHigh).contains(pixelY),
+                  (rep.colorAt(x: pixelX, y: pixelY)?.alphaComponent ?? 1) < 0.01 else { continue }
+            guard let content = clip.bitmapImageRepForCachingDisplay(in: clip.bounds) else { continue }
+            clip.cacheDisplay(in: clip.bounds, to: content)
+            content.draw(in: clip.convert(clip.bounds, to: frameView), from: .zero, operation: .sourceOver,
+                         fraction: 1, respectFlipped: false, hints: nil)
+        }
         for webView in allSubviews(of: frameView).compactMap({ $0 as? WKWebView }) where !webView.isHiddenOrHasHiddenAncestor {
             // STARSLASH_SNAPSHOT_PREVIEW_JS=body of an async function: its result goes to stderr.
             if let script = ProcessInfo.processInfo.environment["STARSLASH_SNAPSHOT_PREVIEW_JS"], !script.isEmpty {

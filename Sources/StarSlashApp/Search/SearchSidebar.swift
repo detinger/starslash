@@ -13,17 +13,7 @@ struct SearchSidebar: View {
     var body: some View {
         @Bindable var search = model.search
         VStack(alignment: .leading, spacing: 0) {
-            PaneHeader(title: "Search") {
-                Button { search.refresh() } label: { Image(systemName: "arrow.clockwise") }
-                    .help("Search Again")
-                    .disabled(search.query.isEmpty)
-                Button { search.toggleAllCollapsed() } label: { Image(systemName: "chevron.up.chevron.down") }
-                    .help(search.collapsed.isEmpty ? "Collapse All" : "Expand All")
-                    .disabled(search.results.isEmpty)
-                Button { search.clear() } label: { Image(systemName: "xmark.circle") }
-                    .help("Clear Search")
-                    .disabled(search.query.isEmpty)
-            }
+            if Workbench.headerOnTop { header }
 
             HStack(alignment: .top, spacing: 2) {
                 Button { search.showsReplace.toggle() } label: {
@@ -39,6 +29,10 @@ struct SearchSidebar: View {
 
                 VStack(spacing: 6) {
                     HStack(spacing: 4) {
+                        if Workbench.native {
+                            Image(systemName: "magnifyingglass").foregroundStyle(Color.themeIcon)
+                                .accessibilityHidden(true)
+                        }
                         TextField("Search", text: $search.query)
                             .textFieldStyle(.plain)
                             .focused($fieldFocused)
@@ -124,9 +118,27 @@ struct SearchSidebar: View {
             .listStyle(.sidebar)
             .scrollContentBackground(.hidden)
             .font(model.settings.font(13))
+            // The macOS skin's actions, along the bottom (PaneHeader).
+            if !Workbench.headerOnTop { header }
         }
         .onAppear { applyFocus(appearing: true) }
         .onChange(of: search.focusRequest) { _, _ in applyFocus(appearing: false) }
+    }
+
+    @ViewBuilder
+    private var header: some View {
+        let search = model.search
+        PaneHeader(title: "Search") {
+            Button { search.refresh() } label: { Image(systemName: "arrow.clockwise") }
+                .help("Search Again")
+                .disabled(search.query.isEmpty)
+            Button { search.toggleAllCollapsed() } label: { Image(systemName: "chevron.up.chevron.down") }
+                .help(search.collapsed.isEmpty ? "Collapse All" : "Expand All")
+                .disabled(search.results.isEmpty)
+            Button { search.clear() } label: { Image(systemName: "xmark.circle") }
+                .help("Clear Search")
+                .disabled(search.query.isEmpty)
+        }
     }
 
     /// Focuses the requested field once; with no request, an empty search field when the
@@ -185,13 +197,24 @@ private struct FieldBox: ViewModifier {
     let focused: Bool
 
     func body(content: Content) -> some View {
-        content
-            .padding(.leading, 8)
-            .padding(.trailing, 4)
-            .padding(.vertical, 4)
-            .background(Color.themeBackground, in: RoundedRectangle(cornerRadius: 5, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 5, style: .continuous)
-                .strokeBorder(focused ? Color.themeAccent.opacity(0.7) : Color.themePaneBorder, lineWidth: 1))
+        if Workbench.native {
+            // A Mac search field: a filled rounded field, the focus ring in the accent colour.
+            let shape = RoundedRectangle(cornerRadius: 8, style: .continuous)
+            content
+                .padding(.leading, 8)
+                .padding(.trailing, 4)
+                .padding(.vertical, 5)
+                .background(Color.primary.opacity(0.07), in: shape)
+                .overlay(shape.strokeBorder(Color.themeAccent.opacity(focused ? 0.55 : 0), lineWidth: 2))
+        } else {
+            content
+                .padding(.leading, 8)
+                .padding(.trailing, 4)
+                .padding(.vertical, 4)
+                .background(Color.themeBackground, in: RoundedRectangle(cornerRadius: 5, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 5, style: .continuous)
+                    .strokeBorder(focused ? Color.themeAccent.opacity(0.7) : Color.themePaneBorder, lineWidth: 1))
+        }
     }
 }
 
@@ -208,10 +231,12 @@ private struct OptionToggle: View {
             Text(label)
                 .underline(underlined)
                 .font(model.settings.font(11, weight: .semibold).monospaced())
-                .foregroundStyle(isOn ? Color.themeText : Color.themeIcon)
+                .foregroundStyle(isOn ? (Workbench.native ? Color.themeAccent : Color.themeText) : Color.themeIcon)
                 .frame(width: 22 * model.settings.zoom, height: 18 * model.settings.zoom)
-                .background(isOn ? Color.themeAccent.opacity(0.3) : .clear, in: RoundedRectangle(cornerRadius: 3))
-                .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(isOn ? Color.themeAccent.opacity(0.8) : .clear))
+                // The macOS skin: an accent tint while on, as a Mac toggle button; no outline.
+                .background(isOn ? Color.themeAccent.opacity(Workbench.native ? 0.15 : 0.3) : .clear,
+                            in: RoundedRectangle(cornerRadius: Workbench.native ? 5 : 3, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(isOn && !Workbench.native ? Color.themeAccent.opacity(0.8) : .clear))
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

@@ -35,9 +35,24 @@ struct GeneralSettings: View {
                 }
             }
 
-            SettingsSection("Appearance", terms: ["skin", "theme", "dark", "light", "Liquid Glass"], catalog: "Appearance") {
+            SettingsSection("Appearance", terms: ["skin", "theme", "dark", "light", "auto", "mode", "Liquid Glass", "toolbar", "buttons"], catalog: "Appearance") {
                 Picker("Look", selection: $settings.skin) {
                     ForEach(AppSkin.allCases) { Text($0.title).tag($0.rawValue) }
+                }
+                if settings.skin == AppSkin.native.rawValue {
+                    Picker("Appearance", selection: $settings.appearanceMode) {
+                        ForEach(AppearanceMode.allCases) { Text($0.title).tag($0.rawValue) }
+                    }
+                    .pickerStyle(.segmented)
+                    LabeledContent("Toolbar") {
+                        HStack(spacing: 14) {
+                            Toggle("Preview", isOn: $settings.toolbarPreview)
+                            Toggle("Terminal", isOn: $settings.toolbarTerminal)
+                            Toggle("Arrange", isOn: $settings.toolbarArrange)
+                            Toggle("Export", isOn: $settings.toolbarExport)
+                        }
+                        .toggleStyle(.checkbox)
+                    }
                 }
                 LabeledContent("Zoom") {
                     HStack(spacing: 8) {
@@ -51,7 +66,7 @@ struct GeneralSettings: View {
                     }
                 }
             } footer: {
-                Text("Obsidianite is dark at all times. macOS follows Light/Dark in System Settings and uses Liquid Glass\(Self.glassNote). Zoom scales the editor, preview, terminal and sidebar. Keys: \(model.keys.label("in", "view.zoomIn")), \(model.keys.label("out", "view.zoomOut")), \(model.keys.label("actual size", "view.actualSize")).")
+                Text("Obsidianite is dark at all times. macOS is Light or Dark, or follows System Settings (Auto), and uses Liquid Glass\(Self.glassNote); Toolbar picks the buttons at its top right (their commands stay in the View and File menus). Zoom scales the editor, preview, terminal and sidebar. Keys: \(model.keys.label("in", "view.zoomIn")), \(model.keys.label("out", "view.zoomOut")), \(model.keys.label("actual size", "view.actualSize")).")
                     .foregroundStyle(.secondary)
             }
 

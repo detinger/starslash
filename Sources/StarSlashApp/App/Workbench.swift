@@ -4,19 +4,26 @@ import SwiftUI
 
 // The workbench chrome. Obsidianite, after VS Code: an activity bar on the window background, and
 // the sidebar, editor and bottom panel as rounded cards with a thin outline and small gaps. The
-// macOS skin: the activity bar and sidebar as one floating Liquid Glass panel, the editor and
-// bottom panel as plain text-background cards, larger radii, the system toolbar.
+// macOS skin, after Xcode on macOS 26: a solid sidebar in the window's grey, flush with the window's
+// edges and up under its buttons, its views as a row of icons along its top; the editor, preview and
+// panel edge to edge with hairlines between; a title bar with no bar, its buttons floating on glass.
 
 enum Workbench {
-    static var cornerRadius: CGFloat { AppTheme.skin == .native ? 12 : 8 }
-    static var gap: CGFloat { native ? 10 : 6 }
     static var native: Bool { AppTheme.skin == .native }
+    /// Cards: Obsidianite's panes, and every pane in arrange mode.
+    static var cornerRadius: CGFloat { native ? 12 : 8 }
+    /// Between the cards in arrange mode.
+    static var gap: CGFloat { native ? 10 : 6 }
+    /// Between the panes in use: the macOS skin's touch, with a hairline between.
+    static var paneGap: CGFloat { native ? 0 : 6 }
+    /// The rounding of AppKit content (editor, preview, terminal): none where panes touch.
+    static var contentRadius: CGFloat { native ? 0 : 8 }
     /// The macOS skin is roomier: taller strips, wider margins (sizes at 100 % zoom).
     static var stripHeight: CGFloat { native ? 40 : 34 }
     static var tabBarHeight: CGFloat { native ? 40 : 35 }
     static var stripPadding: CGFloat { native ? 18 : 14 }
-    /// The glass sidebar panel's radius (macOS skin).
-    static let sidebarRadius: CGFloat = 18
+    /// The status bar's height at 100 % zoom.
+    static var statusBarHeight: CGFloat { native ? 22 : 24 }
 }
 
 extension View {
@@ -34,15 +41,11 @@ extension View {
     func workbenchCard(sidebar: Bool = false) -> some View {
         if AppTheme.skin == .native {
             if sidebar {
-                // Floats above the window, as the sidebars of macOS 26 do.
-                glassPanel(cornerRadius: Workbench.sidebarRadius)
-                    .shadow(color: .black.opacity(0.12), radius: 10, y: 2)
+                // Solid, in the window's grey, as Xcode's navigator is; its edge is NativeSidebarCard's.
+                self.background(Color.themeWindow).clipped()
             } else {
-                let shape = RoundedRectangle(cornerRadius: Workbench.cornerRadius, style: .continuous)
-                self.background(Color.themeBackground)
-                    .clipShape(shape)
-                    .overlay(shape.strokeBorder(Color.themePaneBorder.opacity(0.7), lineWidth: 0.5))
-                    .shadow(color: .black.opacity(0.06), radius: 1.5, y: 0.5)
+                // Edge to edge: the hairlines between are the dividers' (WorkbenchDividerView).
+                self.background(Color.themeBackground).clipped()
             }
         } else {
             paneCard(Color.themeBackground)
@@ -61,14 +64,29 @@ extension View {
         }
     }
 
-    /// The window toolbar: Obsidianite paints it the editor's dark; the macOS skin keeps the system's.
+    /// The window toolbar: Obsidianite paints it the editor's dark; the macOS skin has no bar at
+    /// all, the content running up under it and its buttons floating on glass (`NativeToolbar`).
     @ViewBuilder
-    func workbenchToolbar() -> some View {
+    func workbenchToolbar(_ model: WorkspaceModel, edges: Binding<ToolbarEdges>) -> some View {
         if AppTheme.skin == .native {
-            self.toolbarBackgroundVisibility(.automatic, for: .windowToolbar)
+            self.toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
+                .toolbar { NativeToolbar(model: model, edges: edges) }
+                .modifier(NoTopScrollEdgeEffect())
         } else {
             self.toolbarBackground(Color.themeBackground, for: .windowToolbar)
                 .toolbarBackgroundVisibility(.visible, for: .windowToolbar)
+        }
+    }
+}
+
+/// No scroll edge effect under the title bar (macOS 26): the panes' content stays below it, so
+/// there is nothing to blur behind the toolbar's buttons.
+private struct NoTopScrollEdgeEffect: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(macOS 26, *) {
+            content.scrollEdgeEffectHidden(true, for: .top)
+        } else {
+            content
         }
     }
 }
@@ -80,7 +98,7 @@ class RoundedContainerView: NSView {
     override init(frame: NSRect) {
         super.init(frame: frame)
         wantsLayer = true
-        layer?.cornerRadius = Workbench.cornerRadius
+        layer?.cornerRadius = Workbench.contentRadius
         layer?.cornerCurve = .continuous
         layer?.masksToBounds = true
     }
@@ -126,6 +144,9 @@ final class ViewClaim {
 
 // MARK: Activity bar
 
+/// Obsidianite's activity bar, as VS Code's: the sidebar's views, the views' switches, arranging
+/// and Settings, down the sidebar's side of the window. The macOS skin has the sidebar's views as
+/// a row in the sidebar (`NavigatorBar`) and the rest in the toolbar (`NativeToolbar`).
 struct ActivityBar: View {
     @Environment(WorkspaceModel.self) private var model
 
@@ -226,27 +247,6 @@ struct SourceControlGlyph: Shape {
     }
 }
 
-private struct ActivityItem: View {
-    @Environment(WorkspaceModel.self) private var model
-    let icon: ActivityIcon
-    let help: String
-    let isActive: Bool
-    /// A count shown on the icon (changed files), as in VS Code; none when 0.
-    var badge = 0
-    /// What the badge counts, singular and plural.
-    var badgeNoun = ("change", "changes")
-    let action: () -> Void
-    @State private var hovering = false
-
-    var body: some View {
-        let zoom = model.settings.zoom
-        let native = AppTheme.skin == .native
-        Button(action: action) {
-            Group {
-                switch icon {
-                case .symbol(let name):
-                    Image(systemName: name).font(.system(size: 18 * zoom, weight: .regular))
-                case .sourceControl:
 /// Git, wherever the app shows it (a branch, a repository, Source Control): `SourceControlGlyph`,
 /// the size an SF Symbol would be in text of `size` points.
 struct GitIcon: View {
@@ -274,24 +274,35 @@ struct GitLabel: View {
     }
 }
 
+private struct ActivityItem: View {
+    @Environment(WorkspaceModel.self) private var model
+    let icon: ActivityIcon
+    let help: String
+    let isActive: Bool
+    /// A count shown on the icon (changed files), as in VS Code; none when 0.
+    var badge = 0
+    /// What the badge counts, singular and plural.
+    var badgeNoun = ("change", "changes")
+    let action: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        let zoom = model.settings.zoom
+        Button(action: action) {
+            Group {
+                switch icon {
+                case .symbol(let name):
+                    Image(systemName: name).font(.system(size: 18 * zoom, weight: .regular))
+                case .sourceControl:
                     SourceControlGlyph()
                         .stroke(style: StrokeStyle(lineWidth: 1.75 * zoom, lineCap: .round))
                         .frame(width: 25 * zoom, height: 25 * zoom)
                 }
             }
-                .foregroundStyle(isActive ? (native ? Color.themeAccent : Color.themeText)
-                                 : (hovering ? Color.themeIcon : Color.themeRibbonIcon))
+                .foregroundStyle(isActive ? Color.themeText : (hovering ? Color.themeIcon : Color.themeRibbonIcon))
                 .frame(width: 48 * zoom, height: 42 * zoom)
-                .background {
-                    // macOS skin: the selected item is a tinted rounded square, as in a sidebar.
-                    if native && (isActive || hovering) {
-                        RoundedRectangle(cornerRadius: 10 * zoom, style: .continuous)
-                            .fill(isActive ? Color.themeAccent.opacity(0.16) : Color.themeHover)
-                            .padding(.horizontal, 6 * zoom).padding(.vertical, 2 * zoom)
-                    }
-                }
                 .overlay(alignment: .leading) {
-                    if isActive && !native {
+                    if isActive {
                         Capsule().fill(Color.themeAccent).frame(width: 2, height: 22 * zoom)
                     }
                 }
@@ -307,6 +318,101 @@ struct GitLabel: View {
                     }
                 }
                 .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .onHover { hovering = $0 }
+        .help(badge > 0 ? "\(help): \(badge) \(badge == 1 ? badgeNoun.0 : badgeNoun.1)" : help)
+        .accessibilityLabel(badge > 0 ? "\(help), \(badge) \(badge == 1 ? badgeNoun.0 : badgeNoun.1)" : help)
+        .accessibilityAddTraits(isActive ? .isSelected : [])
+    }
+}
+
+// MARK: Navigator bar
+
+/// The macOS skin's sidebar views: a row of icons along the sidebar's top, as Xcode's navigators.
+/// What the activity bar has besides (the preview, the terminal, export, arranging) is a group at
+/// the toolbar's trailing end (`NativeToolbar`); Settings is in the app menu (⌘,).
+struct NavigatorBar: View {
+    @Environment(WorkspaceModel.self) private var model
+
+    var body: some View {
+        HStack(spacing: 2) {
+            item("doc.on.doc", model.keys.label("Explorer", "view.explorer"), .explorer)
+            item("magnifyingglass", model.keys.label("Search", "view.search"), .search) { model.showSearch() }
+            item("list.bullet.indent", model.keys.label("Outline", "view.outline"), .outline)
+            if !model.git.repositories.isEmpty {
+                let changes = model.git.repositories.reduce(0) { $0 + $1.changes.count + $1.untrackedFolders.count }
+                item(.sourceControl, model.keys.label("Source Control", "view.sourceControl"), .sourceControl, badge: changes)
+            }
+            item("paintpalette", "Preview Style", .previewStyle)
+            item("text.badge.plus", "Snippets", .snippets)
+            item("rectangle.stack", "Terminals of all workspaces", .terminals,
+                 badge: model.terminals.attentionCount, badgeNoun: ("wants attention", "want attention"))
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal, 6)
+        .frame(height: 34 * model.settings.zoom)
+    }
+
+    /// The row's width with every icon at its full size (Source Control's too), which the sidebar
+    /// never gets narrower than.
+    static func fullWidth(zoom: CGFloat) -> CGFloat {
+        let items: CGFloat = 7
+        return items * 30 * zoom + (items - 1) * 2 + 2 * 6
+    }
+
+    private func item(_ icon: ActivityIcon, _ help: String, _ mode: WorkspaceModel.SidebarMode, badge: Int = 0,
+                      badgeNoun: (String, String) = ("change", "changes"),
+                      action: (() -> Void)? = nil) -> some View {
+        NavigatorItem(icon: icon, help: help, isActive: model.sidebarMode == mode, badge: badge, badgeNoun: badgeNoun) {
+            if let action { action() } else { model.sidebarMode = mode }
+        }
+    }
+}
+
+private struct NavigatorItem: View {
+    @Environment(WorkspaceModel.self) private var model
+    let icon: ActivityIcon
+    let help: String
+    let isActive: Bool
+    let badge: Int
+    let badgeNoun: (String, String)
+    let action: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        let zoom = model.settings.zoom
+        Button(action: action) {
+            Group {
+                switch icon {
+                case .symbol(let name):
+                    Image(systemName: name).font(.system(size: 14 * zoom, weight: .regular))
+                case .sourceControl:
+                    SourceControlGlyph()
+                        .stroke(style: StrokeStyle(lineWidth: 1.4 * zoom, lineCap: .round))
+                        .frame(width: 20 * zoom, height: 20 * zoom)
+                }
+            }
+            .foregroundStyle(isActive ? Color.themeAccent : (hovering ? Color.themeText : Color.themeIcon))
+            .frame(minWidth: 22 * zoom, idealWidth: 30 * zoom, maxWidth: 30 * zoom)
+            .frame(height: 26 * zoom)
+            .background {
+                if hovering && !isActive {
+                    RoundedRectangle(cornerRadius: 7 * zoom, style: .continuous).fill(Color.themeHover)
+                }
+            }
+            .overlay(alignment: .topTrailing) {
+                if badge > 0 {
+                    Text(badge > 99 ? "99+" : "\(badge)")
+                        .font(.system(size: 8 * zoom, weight: .semibold).monospacedDigit())
+                        .foregroundStyle(Color.white)
+                        .padding(.horizontal, 3 * zoom)
+                        .frame(minWidth: 13 * zoom, minHeight: 13 * zoom)
+                        .background(Color.themeAccent, in: Capsule())
+                        .offset(x: 3 * zoom, y: -1 * zoom)
+                }
+            }
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
@@ -344,25 +450,70 @@ struct SidebarPane: View {
     }
 }
 
-/// Small-caps pane title, as in VS Code's side bar.
+/// A pane's title and its actions. Obsidianite: a strip along the pane's top, the title in small
+/// capitals as in VS Code's side bar. The macOS skin: no title (the navigator bar names the view),
+/// the actions in a bar along the sidebar's bottom, as Xcode's navigators have; nothing when there
+/// are no actions. A pane puts it first in Obsidianite and last in the macOS skin
+/// (`Workbench.headerOnTop`), or with `listPaneHeader` when it is one list.
 struct PaneHeader<Accessory: View>: View {
     @Environment(WorkspaceModel.self) private var model
     let title: String
     @ViewBuilder var accessory: () -> Accessory
 
     var body: some View {
-        HStack(spacing: 12) {
-            Text(title.uppercased())
-                .font(model.settings.font(11, weight: .semibold))
-                .tracking(0.6)
-                .foregroundStyle(Color.themeSidebarText)
-            Spacer()
-            accessory()
+        if Workbench.native {
+            if Accessory.self != EmptyView.self {
+                HStack(spacing: 16) {
+                    accessory()
+                    Spacer(minLength: 0)
+                }
+                .font(model.settings.font(13))
+                .buttonStyle(.borderless)
+                .menuStyle(.borderlessButton)
+                .menuIndicator(.hidden)
+                .foregroundStyle(Color.themeIcon)
+                .tint(Color.themeIcon)
+                .padding(.horizontal, 12)
+                .frame(height: 30 * model.settings.zoom)
+                .accessibilityElement(children: .contain)
+                .accessibilityLabel(title)
+            }
+        } else {
+            HStack(spacing: 12) {
+                Text(title.uppercased())
+                    .font(model.settings.font(11, weight: .semibold))
+                    .tracking(0.6)
+                    .foregroundStyle(Color.themeSidebarText)
+                Spacer()
+                accessory()
+            }
+            .buttonStyle(.borderless)
+            .foregroundStyle(Color.themeIcon)
+            .padding(.horizontal, Workbench.stripPadding)
+            .frame(height: Workbench.stripHeight * model.settings.zoom)
         }
-        .buttonStyle(.borderless)
-        .foregroundStyle(Color.themeIcon)
-        .padding(.horizontal, Workbench.stripPadding)
-        .frame(height: Workbench.stripHeight * model.settings.zoom)
+    }
+}
+
+extension Workbench {
+    /// Whether a pane's header (`PaneHeader`) goes above its content: Obsidianite's; the macOS
+    /// skin's actions go below.
+    static var headerOnTop: Bool { !native }
+}
+
+extension View {
+    /// The header of a pane that is one list: the list scrolls under it in Obsidianite; in the
+    /// macOS skin its actions are a bar below the list.
+    @ViewBuilder
+    func listPaneHeader<Header: View>(@ViewBuilder _ header: () -> Header) -> some View {
+        if Workbench.native {
+            VStack(spacing: 0) {
+                self
+                header()
+            }
+        } else {
+            safeAreaInset(edge: .top, spacing: 0) { header() }
+        }
     }
 }
 
@@ -458,7 +609,7 @@ private struct OutlineSidebar: View {
         .listStyle(.sidebar)
         .scrollContentBackground(.hidden)
         .font(model.settings.font(13))
-        .safeAreaInset(edge: .top, spacing: 0) {
+        .listPaneHeader {
             PaneHeader(title: "Outline") {
                 Button { Task { await model.refreshBacklinks() } } label: { Image(systemName: "arrow.clockwise") }
                     .help("Look for Links Again")
@@ -698,7 +849,8 @@ private struct PreviewStyleSidebar: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            // A deck's look is its Marp theme, which the deck names itself.
+            // A deck's look is its Marp theme, which the deck names itself. (No header in the
+            // macOS skin: there are no actions.)
             if model.activeDeckTheme != nil {
                 PaneHeader(title: "Deck Theme") { EmptyView() }
                 deckThemes

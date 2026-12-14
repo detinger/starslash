@@ -1791,10 +1791,16 @@ final class WorkspaceModel {
         preview.monospaced = settings.previewMonospaced
         terminals.setFontSize(Float(settings.terminalFontSize * zoom))
         let skin = AppSkin(rawValue: settings.skin) ?? .obsidianite
+        let mode = AppearanceMode(rawValue: settings.appearanceMode) ?? .auto
         if skin != AppTheme.skin {
             AppTheme.skin = skin
+            AppTheme.mode = mode
             AppTheme.applyAppearance()
             editors.applySettings()  // re-highlight with the new colours
+        } else if mode != AppTheme.mode {
+            // The new appearance redraws what follows it (appearanceDidChange).
+            AppTheme.mode = mode
+            AppTheme.applyAppearance()
         }
         preview.look = lookKey
         let library = StyleLibrary.discover(setting: settings.stylesFolder)

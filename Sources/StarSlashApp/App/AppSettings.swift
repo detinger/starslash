@@ -29,6 +29,13 @@ final class AppSettings {
     var zoom = 1.0 { didSet { changed("appearance.zoom") } }
     /// The app's look: `AppSkin` raw value.
     var skin = AppSkin.obsidianite.rawValue { didSet { changed("appearance.look") } }
+    /// The macOS look's Light or Dark: `AppearanceMode` raw value.
+    var appearanceMode = AppearanceMode.auto.rawValue { didSet { changed("appearance.mode") } }
+    /// The macOS look's buttons at the toolbar's top right, each shown or not.
+    var toolbarPreview = true { didSet { changed("appearance.toolbarPreview") } }
+    var toolbarTerminal = true { didSet { changed("appearance.toolbarTerminal") } }
+    var toolbarArrange = true { didSet { changed("appearance.toolbarArrange") } }
+    var toolbarExport = true { didSet { changed("appearance.toolbarExport") } }
     /// Editor body size at 100% zoom; headings scale with it.
     var editorFontSize = 16.0 { didSet { changed("editor.fontSize") } }
     /// Readable column width at 100% zoom, in points.
@@ -237,6 +244,11 @@ final class AppSettings {
     private func value(of key: String) -> SettingValue? {
         switch key {
         case "appearance.look": .text(skin)
+        case "appearance.mode": .text(appearanceMode)
+        case "appearance.toolbarPreview": .bool(toolbarPreview)
+        case "appearance.toolbarTerminal": .bool(toolbarTerminal)
+        case "appearance.toolbarArrange": .bool(toolbarArrange)
+        case "appearance.toolbarExport": .bool(toolbarExport)
         case "appearance.zoom": .number(zoom)
         case "editor.fontSize": .number(editorFontSize)
         case "editor.lineWidth": .number(editorColumnWidth)
@@ -261,6 +273,11 @@ final class AppSettings {
     private func assign(_ value: SettingValue, to key: String) {
         switch key {
         case "appearance.look": skin = value.text ?? skin
+        case "appearance.mode": appearanceMode = value.text ?? appearanceMode
+        case "appearance.toolbarPreview": toolbarPreview = value.bool ?? toolbarPreview
+        case "appearance.toolbarTerminal": toolbarTerminal = value.bool ?? toolbarTerminal
+        case "appearance.toolbarArrange": toolbarArrange = value.bool ?? toolbarArrange
+        case "appearance.toolbarExport": toolbarExport = value.bool ?? toolbarExport
         case "appearance.zoom": zoom = value.number ?? zoom
         case "editor.fontSize": editorFontSize = value.number ?? editorFontSize
         case "editor.lineWidth": editorColumnWidth = value.number ?? editorColumnWidth

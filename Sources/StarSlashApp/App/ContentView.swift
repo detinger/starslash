@@ -4,25 +4,44 @@ import SwiftUI
 
 struct ContentView: View {
     @Environment(WorkspaceModel.self) private var model
+    /// macOS skin: the title bar's height, which the workbench reaches up under.
+    @State private var titleBar: CGFloat = 52
+    /// macOS skin: where the toolbar's buttons are, which the title keeps clear of.
+    @State private var toolbarEdges = ToolbarEdges()
 
     var body: some View {
         @Bindable var model = model
-        VStack(spacing: 0) {
-            WorkbenchView()
-                .padding(.horizontal, Workbench.gap)
-                .padding(.top, Workbench.native ? 8 : 2)
-                .padding(.bottom, Workbench.native ? 2 : 0)
-            StatusBar()
+        Group {
+            if Workbench.native {
+                // Up under the title bar, which has no bar: the workbench puts the title, the
+                // sidebar and the status bar itself.
+                ZStack {
+                    // Laid out below the title bar: where it is in the window is the bar's height.
+                    Color.clear
+                        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { titleBar = $0 }
+                    WorkbenchView(titleBar: titleBar, toolbar: toolbarEdges)
+                        .ignoresSafeArea(.container, edges: .top)
+                }
+                .background(WindowDocumentEdited(isEdited: model.activeSession?.isDirty == true))
+            } else {
+                VStack(spacing: 0) {
+                    WorkbenchView()
+                        .padding(.horizontal, Workbench.gap)
+                        .padding(.top, 2)
+                    StatusBar()
+                }
+            }
         }
-        .background(Color.themeWindow)
+        .background(Workbench.native ? Color.themeBackground : Color.themeWindow)
         .overlay(alignment: .top) {
             if let request = model.palette {
                 PaletteView(initialText: request.text).id(request.id)
             }
         }
-        // No title text: the tab and the breadcrumb already name the document.
+        // No title text: Obsidianite's tabs and breadcrumb already name the document; the macOS
+        // skin draws its own title beside the sidebar (WindowTitle).
         .navigationTitle("")
-        .workbenchToolbar()
+        .workbenchToolbar(model, edges: $toolbarEdges)
         .alert(item: $model.alert) { item in
             Alert(title: Text(item.title), message: Text(item.message))
         }
@@ -92,7 +111,9 @@ struct EditorArea: View {
     var body: some View {
         @Bindable var model = model
         VStack(spacing: 0) {
-            if !model.tabs.isEmpty { TabBar() }
+            // The macOS skin shows tabs from the second on, as Safari and Finder do: the title
+            // names the one document.
+            if model.tabs.count > (Workbench.native ? 1 : 0) { TabBar() }
             if let split = model.editorSplit {
                 ResizableSplit(fraction: $model.splitPanesFraction, minLeading: 220, minTrailing: 220,
                                label: "Editor panes") {
@@ -101,11 +122,12 @@ struct EditorArea: View {
                     EditorPane(pane: .second, tab: split[.second], isFocused: split.focused == .second)
                 }
             } else if let session = model.activeSession {
-                Breadcrumb(url: session.url)
+                // The macOS skin's title row names the folder instead.
+                if !Workbench.native { Breadcrumb(url: session.url) }
                 DocumentBanner(session: session)
                 EditorView(session: session, registry: model.editors)
             } else if let file = model.activeViewer {
-                Breadcrumb(url: file.url)
+                if !Workbench.native { Breadcrumb(url: file.url) }
                 FileViewerView(file: file).id(file.id)
             } else if model.activeTab == .settings {
                 SettingsPage()
@@ -127,8 +149,8 @@ struct PreviewPane: View {
             .overlay(alignment: .top) {
                 if let session = model.activeSession { PreviewModeLabel(session: session) }
             }
-            // The web view would cover the card's outline.
-            .padding(1)
+            // The web view would cover the card's outline (the macOS skin's panes have none).
+            .padding(Workbench.native ? 0 : 1)
     }
 }
 
@@ -162,7 +184,7 @@ private struct PreviewModeLabel: View {
 }
 
 /// Folder path of the active document (or viewer's file) relative to its workspace root, as in Obsidian.
-private struct Breadcrumb: View {
+struct Breadcrumb: View {
     @Environment(WorkspaceModel.self) private var model
     let url: URL
 
@@ -180,9 +202,12 @@ private struct Breadcrumb: View {
         .frame(height: 30 * model.settings.zoom)
     }
 
-    private var segments: [String] {
+    private var segments: [String] { Self.segments(of: url, roots: model.roots) }
+
+    /// The file's path from its workspace root (the root's name first), or its folder and name.
+    static func segments(of url: URL, roots: [URL]) -> [String] {
         let path = url.standardizedFileURL.path
-        if let root = model.roots.first(where: { path.hasPrefix($0.standardizedFileURL.path + "/") }) {
+        if let root = roots.first(where: { path.hasPrefix($0.standardizedFileURL.path + "/") }) {
             let relative = path.dropFirst(root.standardizedFileURL.path.count + 1)
             return [root.lastPathComponent] + relative.split(separator: "/").map(String.init)
         }
@@ -752,10 +777,14 @@ private struct StatisticsButton: View {
     }
 }
 
-private struct StatusBar: View {
+/// The status bar: along the window's bottom in Obsidianite. In the macOS skin it is under the
+/// panes beside the sidebar, and quieter: what the title and the toolbar show is left out (Edited,
+/// the panel's button), and the encoding and line endings only show when they aren't UTF-8 and LF.
+struct StatusBar: View {
     @Environment(WorkspaceModel.self) private var model
 
     var body: some View {
+        let native = Workbench.native
         HStack(spacing: 14) {
             // The shown workspace, when there is more than one to switch to.
             if model.workspaceEntries.count > 1, let workspace = model.activeWorkspaceEntry {
@@ -795,9 +824,13 @@ private struct StatusBar: View {
                 if let stats = model.statistics[session.id] {
                     StatisticsButton(statistics: stats, selectedWords: model.cursor.selectedWords)
                 }
-                Text(session.format.encodingName + (session.format.isGuessedEncoding ? " (guessed)" : ""))
-                    .foregroundStyle(session.format.isGuessedEncoding ? Color.orange : Color.themeStatusText)
-                Text(session.format.lineEnding.rawValue)
+                if !native || session.format.encodingName != "UTF-8" || session.format.isGuessedEncoding {
+                    Text(session.format.encodingName + (session.format.isGuessedEncoding ? " (guessed)" : ""))
+                        .foregroundStyle(session.format.isGuessedEncoding ? Color.orange : Color.themeStatusText)
+                }
+                if !native || session.format.lineEnding != .lf {
+                    Text(session.format.lineEnding.rawValue)
+                }
             } else {
                 if let root = model.roots.first, let branch = model.git.repository(for: root)?.branch {
                     GitLabel(title: branch, size: 11 * model.settings.zoom)
@@ -806,16 +839,22 @@ private struct StatusBar: View {
                 Spacer()
             }
             UpdateStatusItem()
-            Button { model.showBottomPanel.toggle() } label: {
-                Image(systemName: model.panelPosition == .right ? "rectangle.righthalf.inset.filled" : "rectangle.bottomthird.inset.filled")
-            }
+            if !native {
+                Button { model.showBottomPanel.toggle() } label: {
+                    Image(systemName: model.panelPosition == .right ? "rectangle.righthalf.inset.filled" : "rectangle.bottomthird.inset.filled")
+                }
                 .buttonStyle(.borderless)
                 .help(model.keys.label("Toggle panel", "view.terminal"))
+            }
         }
         .font(model.settings.font(11))
         .foregroundStyle(Color.themeStatusText)
-        .padding(.horizontal, Workbench.native ? 16 : 12)
-        .frame(height: (Workbench.native ? 28 : 24) * model.settings.zoom)
+        .lineLimit(1)
+        .padding(.horizontal, native ? 14 : 12)
+        .frame(height: Workbench.statusBarHeight * model.settings.zoom)
+        .overlay(alignment: .top) {
+            if native { Rectangle().fill(Color.themePaneBorder).frame(height: 1) }
+        }
     }
 
     @ViewBuilder
@@ -825,7 +864,9 @@ private struct StatusBar: View {
         case .externalConflict: Text("Conflict").foregroundStyle(.orange)
         case .missingOnDisk: Text("Missing on disk").foregroundStyle(.orange)
         case .error: Text("Error").foregroundStyle(.red)
-        case .ready: Text(session.isDirty ? "Edited" : "Saved")
+        case .ready:
+            // The macOS skin's title says Edited.
+            if !Workbench.native { Text(session.isDirty ? "Edited" : "Saved") }
         }
     }
 }

@@ -23,7 +23,7 @@ struct SourceControlSidebar: View {
         .listStyle(.sidebar)
         .scrollContentBackground(.hidden)
         .font(model.settings.font(13))
-        .safeAreaInset(edge: .top, spacing: 0) {
+        .listPaneHeader {
             PaneHeader(title: "Source Control") {
                 Button { model.git.refresh(roots: model.roots, delay: .zero) } label: { Image(systemName: "arrow.clockwise") }
                     .help("Refresh")
@@ -359,8 +359,9 @@ private struct GroupHeader<Actions: View>: View {
 
     var body: some View {
         HStack(spacing: 6) {
-            Text(title.uppercased())
-                .font(model.settings.font(10.5, weight: .semibold))
+            // Small capitals in Obsidianite; as written in the macOS skin, as a Mac sidebar's headings.
+            Text(Workbench.native ? title : title.uppercased())
+                .font(model.settings.font(Workbench.native ? 11 : 10.5, weight: Workbench.native ? .bold : .semibold))
                 .foregroundStyle(Color.themeSidebarText.opacity(0.6))
             Text("\(count)").monospacedDigit()
                 .font(model.settings.font(10.5))
