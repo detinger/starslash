@@ -1,4 +1,4 @@
-% Stil nord: tamna stranica i boje teme Nord (bilješke, API dokumentacija).
+% Stil nord: bijela stranica i boje teme Nord (bilješke, API dokumentacija).
 % Izrađen iz stila corporate: isti raspored, druge boje, fontovi i crte.
 % Filter mdx.lua ga umeće u zaglavlje Pandocova zadanog LaTeX predloška
 % i priprema tablice, istaknute blokove i prijelome stranica.
@@ -11,22 +11,22 @@
 \makeatletter
 
 % --- Boje (iste kao u style.css) ---------------------------------------------
-\definecolor{mdxBg}{HTML}{2E3440}            % pozadina stranice
-\definecolor{mdxInk}{HTML}{D8DEE9}          % tekst
-\definecolor{mdxNavy}{HTML}{ECEFF4}         % naslov, H1, podebljano
-\definecolor{mdxBlue}{HTML}{88C0D0}         % naglasak: podnaslov, oznake popisa, crta bloka
-\definecolor{mdxHeadingTwo}{HTML}{88C0D0}   % H2
-\definecolor{mdxHeadingThree}{HTML}{81A1C1} % H3
-\definecolor{mdxLink}{HTML}{8FBCBB}         % poveznice
+\definecolor{mdxBg}{HTML}{FFFFFF}            % pozadina stranice
+\definecolor{mdxInk}{HTML}{3B4252}          % tekst
+\definecolor{mdxNavy}{HTML}{2E3440}         % naslov, H1, podebljano
+\definecolor{mdxBlue}{HTML}{5E81AC}         % naglasak: podnaslov, oznake popisa, crta bloka
+\definecolor{mdxHeadingTwo}{HTML}{5E81AC}   % H2
+\definecolor{mdxHeadingThree}{HTML}{3B7A8A} % H3
+\definecolor{mdxLink}{HTML}{3E8584}         % poveznice
 \definecolor{mdxTitleRule}{HTML}{88C0D0}    % crta iznad naslova i H1
-\definecolor{mdxSectionRule}{HTML}{4C566A}  % crta iznad H2
-\definecolor{mdxMuted}{HTML}{8E99AE}        % podnožje, potpisi, autor i datum
-\definecolor{mdxTint}{HTML}{3B4252}         % pozadina istaknutog bloka
-\definecolor{mdxRule}{HTML}{4C566A}         % tanke crte tablice
-\definecolor{mdxCode}{HTML}{272C36}         % pozadina koda
+\definecolor{mdxSectionRule}{HTML}{D8DEE9}  % crta iznad H2
+\definecolor{mdxMuted}{HTML}{6B7894}        % podnožje, potpisi, autor i datum
+\definecolor{mdxTint}{HTML}{E8ECF2}         % pozadina istaknutog bloka
+\definecolor{mdxRule}{HTML}{D8DEE9}         % tanke crte tablice
+\definecolor{mdxCode}{HTML}{ECEFF4}         % pozadina koda
 \definecolor{mdxHeadBg}{HTML}{5E81AC}       % zaglavlje tablice (mdx.lua)
-\definecolor{mdxHeadText}{HTML}{ECEFF4}     % tekst zaglavlja tablice
-\definecolor{mdxStripe}{HTML}{3B4252}       % obojeni retci tablice (mdx.lua)
+\definecolor{mdxHeadText}{HTML}{FFFFFF}     % tekst zaglavlja tablice
+\definecolor{mdxStripe}{HTML}{F2F4F8}       % obojeni retci tablice (mdx.lua)
 \colorlet{mdxAccent}{mdxBlue}               % oznake popisa u tablici (mdx.lua)
 
 % --- Stranica: A4, margine kao @page u CSS-u -----------------------------------

@@ -1,221 +1,221 @@
 {
-  "text-color": "#c0caf5",
+  "text-color": "#343b58",
   "background-color": null,
-  "line-number-color": "#565f89",
+  "line-number-color": "#7079a8",
   "line-number-background-color": null,
   "text-styles": {
     "Alert": {
-      "text-color": "#f7768e",
+      "text-color": "#f52a65",
       "background-color": null,
       "bold": true,
       "italic": false,
       "underline": false
     },
     "Annotation": {
-      "text-color": "#565f89",
+      "text-color": "#7079a8",
       "background-color": null,
       "bold": false,
       "italic": true,
       "underline": false
     },
     "Attribute": {
-      "text-color": "#73daca",
+      "text-color": "#118c74",
       "background-color": null,
       "bold": false,
       "italic": false,
       "underline": false
     },
     "BaseN": {
-      "text-color": "#ff9e64",
+      "text-color": "#b15c00",
       "background-color": null,
       "bold": false,
       "italic": false,
       "underline": false
     },
     "BuiltIn": {
-      "text-color": "#7dcfff",
+      "text-color": "#007197",
       "background-color": null,
       "bold": false,
       "italic": false,
       "underline": false
     },
     "Char": {
-      "text-color": "#9ece6a",
+      "text-color": "#587539",
       "background-color": null,
       "bold": false,
       "italic": false,
       "underline": false
     },
     "Comment": {
-      "text-color": "#565f89",
+      "text-color": "#7079a8",
       "background-color": null,
       "bold": false,
       "italic": true,
       "underline": false
     },
     "CommentVar": {
-      "text-color": "#565f89",
+      "text-color": "#7079a8",
       "background-color": null,
       "bold": false,
       "italic": true,
       "underline": false
     },
     "Constant": {
-      "text-color": "#ff9e64",
+      "text-color": "#b15c00",
       "background-color": null,
       "bold": false,
       "italic": false,
       "underline": false
     },
     "ControlFlow": {
-      "text-color": "#bb9af7",
+      "text-color": "#9854f1",
       "background-color": null,
       "bold": false,
       "italic": false,
       "underline": false
     },
     "DataType": {
-      "text-color": "#7aa2f7",
+      "text-color": "#2e7de9",
       "background-color": null,
       "bold": false,
       "italic": false,
       "underline": false
     },
     "DecVal": {
-      "text-color": "#ff9e64",
+      "text-color": "#b15c00",
       "background-color": null,
       "bold": false,
       "italic": false,
       "underline": false
     },
     "Documentation": {
-      "text-color": "#565f89",
+      "text-color": "#7079a8",
       "background-color": null,
       "bold": false,
       "italic": true,
       "underline": false
     },
     "Error": {
-      "text-color": "#f7768e",
+      "text-color": "#f52a65",
       "background-color": null,
       "bold": true,
       "italic": false,
       "underline": false
     },
     "Extension": {
-      "text-color": "#7dcfff",
+      "text-color": "#007197",
       "background-color": null,
       "bold": false,
       "italic": false,
       "underline": false
     },
     "Float": {
-      "text-color": "#ff9e64",
+      "text-color": "#b15c00",
       "background-color": null,
       "bold": false,
       "italic": false,
       "underline": false
     },
     "Function": {
-      "text-color": "#7aa2f7",
+      "text-color": "#2e7de9",
       "background-color": null,
       "bold": false,
       "italic": false,
       "underline": false
     },
     "Import": {
-      "text-color": "#bb9af7",
+      "text-color": "#9854f1",
       "background-color": null,
       "bold": false,
       "italic": false,
       "underline": false
     },
     "Information": {
-      "text-color": "#e0af68",
+      "text-color": "#8c6c3e",
       "background-color": null,
       "bold": false,
       "italic": false,
       "underline": false
     },
     "Keyword": {
-      "text-color": "#bb9af7",
+      "text-color": "#9854f1",
       "background-color": null,
       "bold": false,
       "italic": false,
       "underline": false
     },
     "Normal": {
-      "text-color": "#c0caf5",
+      "text-color": "#343b58",
       "background-color": null,
       "bold": false,
       "italic": false,
       "underline": false
     },
     "Operator": {
-      "text-color": "#7dcfff",
+      "text-color": "#007197",
       "background-color": null,
       "bold": false,
       "italic": false,
       "underline": false
     },
     "Other": {
-      "text-color": "#73daca",
+      "text-color": "#118c74",
       "background-color": null,
       "bold": false,
       "italic": false,
       "underline": false
     },
     "Preprocessor": {
-      "text-color": "#7dcfff",
+      "text-color": "#007197",
       "background-color": null,
       "bold": false,
       "italic": false,
       "underline": false
     },
     "RegionMarker": {
-      "text-color": "#565f89",
+      "text-color": "#7079a8",
       "background-color": null,
       "bold": false,
       "italic": false,
       "underline": false
     },
     "SpecialChar": {
-      "text-color": "#7dcfff",
+      "text-color": "#007197",
       "background-color": null,
       "bold": false,
       "italic": false,
       "underline": false
     },
     "SpecialString": {
-      "text-color": "#e0af68",
+      "text-color": "#8c6c3e",
       "background-color": null,
       "bold": false,
       "italic": false,
       "underline": false
     },
     "String": {
-      "text-color": "#9ece6a",
+      "text-color": "#587539",
       "background-color": null,
       "bold": false,
       "italic": false,
       "underline": false
     },
     "Variable": {
-      "text-color": "#c0caf5",
+      "text-color": "#343b58",
       "background-color": null,
       "bold": false,
       "italic": false,
       "underline": false
     },
     "VerbatimString": {
-      "text-color": "#9ece6a",
+      "text-color": "#587539",
       "background-color": null,
       "bold": false,
       "italic": false,
       "underline": false
     },
     "Warning": {
-      "text-color": "#e0af68",
+      "text-color": "#8c6c3e",
       "background-color": null,
       "bold": false,
       "italic": false,

@@ -1,28 +1,28 @@
-/* Stil obsidianite: tamna stranica i boje teme Obsidianite (Benny Guo, MIT)
+/* Stil obsidianite: bijela stranica i boje teme Obsidianite (Benny Guo, MIT)
    kako izgleda u Obsidianu, s Appleovim fontovima SF Pro i SF Mono.
    Raspored je isti kao u stilu tokyo; razlikuju se boje, fontovi i naslovi.
    Po želji dodajte klasu .callout za istaknuti blok, odnosno
    .page-break za početak nove stranice pri ispisu. */
 
 :root {
-  --bg: #0f0e16;
-  --ink: #bebebe;
-  --h1: #53b4d2;
-  --heading: #cedbe4;
-  --bold-from: #95c1f8;
-  --bold-to: #d5bbf9;
-  --bold: #b5bef8;
-  --italic: #bb9af7;
-  --cyan: #0fb6d6;
+  --bg: #ffffff;
+  --ink: #3a3946;
+  --h1: #138eb0;
+  --heading: #1e2a35;
+  --bold-from: #2f72d6;
+  --bold-to: #8a4fd6;
+  --bold: #5d5fd9;
+  --italic: #7c4dcc;
+  --cyan: #0a9cbb;
   --pink: #e0609a;
-  --soft: #7aa2f7;
-  --link: #6bcafb;
+  --soft: #3d6fd9;
+  --link: #0a7fb8;
   --muted: #6f6c80;
-  --tint: #181620;
-  --rule: rgba(14, 210, 247, .15);
-  --code: #181620;
-  --code-ink: #cccccc;
-  --head-bg: #0f3f4e;
+  --tint: #f4f3f9;
+  --rule: #bde9f3;
+  --code: #f6f5fa;
+  --code-ink: #2b2a33;
+  --head-bg: #d3f1f8;
 }
 
 html, body {
@@ -71,7 +71,7 @@ strong {
   -webkit-text-fill-color: transparent;
 }
 em { color: var(--italic); }
-mark { background: rgba(244, 86, 157, .25); color: #ffffff; padding: 0 .15em; }
+mark { background: rgba(244, 86, 157, .25); color: var(--ink); padding: 0 .15em; }
 
 ul, ol { margin: 1.5mm 0 3mm; padding-left: 5mm; }
 li { padding-left: 1mm; margin-bottom: .65mm; }
@@ -106,8 +106,8 @@ a { color: var(--link); text-decoration-color: rgba(14, 210, 247, .55); }
 
 code { font: .9em/1.4 "SF Mono", ui-monospace, Menlo, Consolas, monospace; }
 :not(pre) > code {
-  color: rgba(14, 210, 247, .9);
-  background: rgba(14, 210, 247, .05);
+  color: #0a7f9a;
+  background: rgba(14, 210, 247, .08);
   padding: .1em .3em;
   border-radius: 3px;
 }
@@ -126,7 +126,7 @@ pre > code.sourceCode { white-space: pre-wrap; }
 
 .callout, blockquote {
   background: var(--tint);
-  color: #bdbdbd;
+  color: var(--ink);
   border-left: 3px solid var(--cyan);
   padding: 3mm 4mm;
   margin: 3.5mm 0 0;

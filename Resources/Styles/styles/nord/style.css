@@ -1,25 +1,25 @@
-/* Stil nord: tamna stranica i boje teme Nord (bilješke, API dokumentacija).
+/* Stil nord: bijela stranica i boje teme Nord (bilješke, API dokumentacija).
    Izrađen iz stila corporate: isti raspored, druge boje, fontovi i crte.
    Po želji dodajte klasu .callout za istaknuti blok, odnosno
    .page-break za početak nove stranice pri ispisu. */
 
 :root {
-  --bg: #2e3440;
-  --ink: #d8dee9;
-  --navy: #eceff4;
-  --blue: #88c0d0;
-  --h2: #88c0d0;
-  --h3: #81a1c1;
-  --link: #8fbcbb;
+  --bg: #ffffff;
+  --ink: #3b4252;
+  --navy: #2e3440;
+  --blue: #5e81ac;
+  --h2: #5e81ac;
+  --h3: #3b7a8a;
+  --link: #3e8584;
   --title-rule: #88c0d0;
-  --section-rule: #4c566a;
-  --muted: #8e99ae;
-  --tint: #3b4252;
-  --stripe: #3b4252;
-  --rule: #4c566a;
-  --code: #272c36;
+  --section-rule: #d8dee9;
+  --muted: #6b7894;
+  --tint: #e8ecf2;
+  --stripe: #f2f4f8;
+  --rule: #d8dee9;
+  --code: #eceff4;
   --head-bg: #5e81ac;
-  --head-text: #eceff4;
+  --head-text: #ffffff;
 }
 
 html, body {
@@ -115,13 +115,13 @@ pre > code.sourceCode { white-space: pre-wrap; }
 
   @bottom-left {
     content: var(--mdx-footer, "");
-    color: #8e99ae;
+    color: #6b7894;
     font: 600 8pt Arial, sans-serif;
   }
 
   @bottom-right {
     content: counter(page) " / " counter(pages);
-    color: #8e99ae;
+    color: #6b7894;
     font: 8pt Arial, sans-serif;
   }
 }

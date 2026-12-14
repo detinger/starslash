@@ -1,11 +1,11 @@
 /* Stil editorial: toplo novinsko oblikovanje (eseji, newsletteri, e-knjige).
-   Kremasta stranica, serifni tekst, veći prored, bordo naglasak.
+   Bijela stranica, serifni tekst, veći prored, bordo naglasak.
    Izrađen iz stila corporate: isti raspored, druge boje, fontovi i crte.
    Po želji dodajte klasu .callout za istaknuti blok, odnosno
    .page-break za početak nove stranice pri ispisu. */
 
 :root {
-  --bg: #fff1e5;
+  --bg: #ffffff;
   --ink: #33302e;
   --navy: #1a1817;
   --blue: #990f3d;

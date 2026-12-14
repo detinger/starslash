@@ -1,20 +1,20 @@
-/* Stil tokyo: tamna stranica i boje teme Tokyo Night.
+/* Stil tokyo: bijela stranica i boje teme Tokyo Night (svijetle inačice, Tokyo Night Day).
    Raspored je isti kao u stilu corporate; razlikuju se boje.
    Po želji dodajte klasu .callout za istaknuti blok, odnosno
    .page-break za početak nove stranice pri ispisu. */
 
 :root {
-  --bg: #1a1b26;
-  --ink: #a9b1d6;
-  --navy: #c0caf5;
-  --blue: #7aa2f7;
-  --magenta: #bb9af7;
-  --cyan: #7dcfff;
-  --muted: #737aa2;
-  --tint: #24283b;
-  --rule: #3b4261;
-  --code: #16161e;
-  --head-bg: #3d59a1;
+  --bg: #ffffff;
+  --ink: #343b58;
+  --navy: #24283b;
+  --blue: #2e7de9;
+  --magenta: #9854f1;
+  --cyan: #007197;
+  --muted: #6172b0;
+  --tint: #eef0f7;
+  --rule: #c4c8da;
+  --code: #e9ebf3;
+  --head-bg: #d5def6;
 }
 
 html, body {
@@ -110,13 +110,13 @@ pre > code.sourceCode { white-space: pre-wrap; }
 
   @bottom-left {
     content: var(--mdx-footer, "");
-    color: #737aa2;
+    color: #6172b0;
     font: 600 8pt Arial, sans-serif;
   }
 
   @bottom-right {
     content: counter(page) " / " counter(pages);
-    color: #737aa2;
+    color: #6172b0;
     font: 8pt Arial, sans-serif;
   }
 }
