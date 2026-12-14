@@ -36,8 +36,6 @@ final class AppSettings {
     var spellChecking = true { didSet { changed("editor.spellChecking") } }
     /// Line numbers in the editor's left margin.
     var lineNumbers = false { didSet { changed("editor.lineNumbers") } }
-    /// Live editing: markup hidden on the lines without the caret.
-    var liveMode = false { didSet { changed("editor.liveMode") } }
     /// Edits are saved 1.5 s after typing stops, when the app goes to the background, and when a
     /// tab closes or the app quits (instead of asking).
     var autosave = true { didSet { changed("editor.autosave") } }
@@ -244,7 +242,6 @@ final class AppSettings {
         case "editor.lineWidth": .number(editorColumnWidth)
         case "editor.spellChecking": .bool(spellChecking)
         case "editor.lineNumbers": .bool(lineNumbers)
-        case "editor.liveMode": .bool(liveMode)
         case "editor.autosave": .bool(autosave)
         case "preview.style": .text(previewStyle)
         case "preview.monospacedBody": .bool(previewMonospaced)
@@ -269,7 +266,6 @@ final class AppSettings {
         case "editor.lineWidth": editorColumnWidth = value.number ?? editorColumnWidth
         case "editor.spellChecking": spellChecking = value.bool ?? spellChecking
         case "editor.lineNumbers": lineNumbers = value.bool ?? lineNumbers
-        case "editor.liveMode": liveMode = value.bool ?? liveMode
         case "editor.autosave": autosave = value.bool ?? autosave
         case "preview.style": previewStyle = value.text ?? previewStyle
         case "preview.monospacedBody": previewMonospaced = value.bool ?? previewMonospaced

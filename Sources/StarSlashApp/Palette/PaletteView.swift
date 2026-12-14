@@ -559,8 +559,6 @@ struct PaletteView: View {
             .init(title: "Preview with Pandoc", icon: "doc.text.magnifyingglass", shortcut: model.keys.symbols("view.previewWithPandoc"), isEnabled: hasDocument) { model.previewWithPandoc() },
             .init(title: model.settings.lineNumbers ? "Hide Line Numbers" : "Show Line Numbers", icon: "list.number",
                   shortcut: model.keys.symbols("view.lineNumbers")) { model.toggleLineNumbers() },
-            .init(title: model.settings.liveMode ? "Source Mode" : "Live Editing", icon: "text.viewfinder",
-                  shortcut: model.keys.symbols("view.liveMode")) { model.toggleLiveMode() },
             .init(title: model.showBottomPanel ? "Hide Panel" : "Show Terminal", icon: "terminal", shortcut: model.keys.symbols("view.terminal")) { model.toggleTerminal() },
             .init(title: "New Terminal", icon: "plus.rectangle", shortcut: model.keys.symbols("view.newTerminal")) { model.openTerminal(at: nil) },
             .init(title: "New Terminal in Editor Area", icon: "plus.rectangle.on.rectangle") { model.newTerminalTab() },

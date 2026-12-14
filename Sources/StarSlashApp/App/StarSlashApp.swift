@@ -403,8 +403,6 @@ struct WorkspaceCommands: Commands {
                 .disabled(model.activeSession == nil || model.isRenderingWithPandoc)
             Button(model.settings.lineNumbers ? "Hide Line Numbers" : "Show Line Numbers") { model.toggleLineNumbers() }
                 .keyboardShortcut(command: "view.lineNumbers", in: model.keys)
-            Toggle("Live Editing", isOn: Binding(get: { model.settings.liveMode }, set: { model.settings.liveMode = $0 }))
-                .keyboardShortcut(command: "view.liveMode", in: model.keys)
             Button(model.isArranging ? "Done Arranging" : "Arrange Workspace") { model.toggleArranging() }
                 .keyboardShortcut(command: "view.arrange", in: model.keys)
             Menu("Arrangements") {

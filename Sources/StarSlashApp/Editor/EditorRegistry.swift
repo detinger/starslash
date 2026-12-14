@@ -84,7 +84,6 @@ final class EditorRegistry {
     /// Settings that every editor shares; new editors pick them up in `configure()`.
     static var spellChecking = true
     static var lineNumbers = false
-    static var liveMode = false
 
     /// Re-applies fonts and settings after the zoom or Settings changed.
     func applySettings() {
@@ -145,7 +144,6 @@ final class SessionEditor: NSObject, NSTextViewDelegate {
     /// The clip view's frame: the find bar takes room above it.
     private var clipFrameObserver: NSObjectProtocol?
     private var gutter: LineNumberGutter?
-    private var decorations: LiveDecorationView?
     /// Undo and redo (`observeUndo`): the observers, and what happened during the current one.
     private var undoObservers: [NSObjectProtocol] = []
     private var undoing = false
@@ -174,17 +172,14 @@ final class SessionEditor: NSObject, NSTextViewDelegate {
             self.registry?.onFocus?(session)
         }
         textView.gutterWidthChanged = { [weak self] in self?.centerColumn() }
-        textView.liveClickHandler = { [weak self] point in self?.toggleTask(at: point) ?? false }
 
         configure()
         textView.string = session.text
-        highlighter.liveMode = EditorRegistry.liveMode
         highlighter.attach(to: textView)
         session.attach(buffer: TextViewBuffer(textView: textView))
         textView.delegate = self
         observeUndo(of: session)
         textView.setSelectedRange(NSRange(location: 0, length: 0))
-        applyLiveMode()
 
         scrollView.postsFrameChangedNotifications = true
         frameObserver = NotificationCenter.default.addObserver(
@@ -207,7 +202,6 @@ final class SessionEditor: NSObject, NSTextViewDelegate {
             MainActor.assumeIsolated {
                 self?.reportTopLine()
                 self?.gutter?.needsDisplay = true
-                self?.decorations?.needsDisplay = true
             }
         }
     }
@@ -250,48 +244,9 @@ final class SessionEditor: NSObject, NSTextViewDelegate {
         textView.font = MarkdownHighlighter.baseFont
         textView.typingAttributes = MarkdownHighlighter.baseAttributes
         highlighter.attach(to: textView)
-        applyLiveMode()
         textView.needsDisplay = true
         scrollView.needsDisplay = true
         centerColumn()
-    }
-
-    // MARK: Live mode
-
-    /// Live mode on or off (`EditorRegistry.liveMode`): markup hidden on the lines without the
-    /// selection, drawn decorations over the text.
-    private func applyLiveMode() {
-        guard let storage = textView.textStorage else { return }
-        highlighter.reveal(textView.selectedRanges.map(\.rangeValue), in: storage)
-        if highlighter.liveMode != EditorRegistry.liveMode {
-            highlighter.liveMode = EditorRegistry.liveMode
-            highlighter.restyle(storage)
-        }
-        placeOverlays()
-    }
-
-    /// The lines of the selection show their source. After the selection change has settled: it
-    /// is reported while the text storage may still be processing an edit.
-    private func revealSelection() {
-        guard highlighter.liveMode, let storage = textView.textStorage, storage.editedMask.isEmpty else { return }
-        highlighter.reveal(textView.selectedRanges.map(\.rangeValue), in: storage)
-        decorations?.needsDisplay = true
-    }
-
-    /// A click on a task's check box (live mode) ticks or unticks it, as an edit of its own that
-    /// Undo takes back; the caret stays where it was.
-    private func toggleTask(at point: NSPoint) -> Bool {
-        guard highlighter.liveMode, let mark = decorations?.taskMark(at: point), let storage = textView.textStorage,
-              mark < storage.length else { return false }
-        let range = NSRange(location: mark, length: 1)
-        let replacement = (storage.string as NSString).substring(with: range) == " " ? "x" : " "
-        let selection = textView.selectedRanges
-        guard textView.shouldChangeText(in: range, replacementString: replacement) else { return true }
-        storage.replaceCharacters(in: range, with: replacement)
-        textView.didChangeText()
-        textView.undoManager?.setActionName(replacement == "x" ? "Check Task" : "Uncheck Task")
-        textView.selectedRanges = selection
-        return true
     }
 
     /// The column in the middle of a wide editor; on a narrow one, the margins it needs (with line
@@ -305,11 +260,9 @@ final class SessionEditor: NSObject, NSTextViewDelegate {
         placeOverlays()
     }
 
-    /// The line numbers' strip (as wide as the left margin) and live mode's decorations, each on
-    /// or off.
+    /// The line numbers' strip (as wide as the left margin), on or off.
     private func placeOverlays() {
         LineNumberGutter.update(&gutter, in: scrollView, for: textView)
-        LiveDecorationView.update(&decorations, in: scrollView, for: textView, highlighter: highlighter)
     }
 
     /// A TextKit 2 text view undoes and redoes without sending `textDidChange` (a TextKit 1 view
@@ -351,7 +304,6 @@ final class SessionEditor: NSObject, NSTextViewDelegate {
         guard undoing else { return }
         undoing = false
         guard editedWhileUndoing, let session, session.revision == revisionBeforeUndo else { return }
-        decorations?.needsDisplay = true
         registry?.onTextChange?(session)
     }
 
@@ -367,16 +319,12 @@ final class SessionEditor: NSObject, NSTextViewDelegate {
     // MARK: NSTextViewDelegate
 
     func textDidChange(_ notification: Notification) {
-        decorations?.needsDisplay = true
         guard let session else { return }
         registry?.onTextChange?(session)
     }
 
     func textViewDidChangeSelection(_ notification: Notification) {
         reportSelection()
-        if highlighter.liveMode {
-            DispatchQueue.main.async { [weak self] in self?.revealSelection() }
-        }
     }
 
     func reportSelection() {

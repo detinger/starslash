@@ -108,7 +108,7 @@ public struct MCPServer {
         Tool(name: "change_settings",
              description: """
                 Change \(Branding.productName)'s settings: an object of keys (as get_settings lists \
-                them) and new values, e.g. {"editor.fontSize": 18, "editor.liveMode": true}. All \
+                them) and new values, e.g. {"editor.fontSize": 18, "editor.lineNumbers": true}. All \
                 or nothing: one value a setting does not take refuses the whole change. The app \
                 writes settings.json and lists the change in Output; the user can undo it (Undo \
                 Change in the palette, or the banner at the top of Settings). For the whole app, \

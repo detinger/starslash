@@ -170,12 +170,6 @@ struct ActivityBar: View {
             ActivityItem(icon: "doc.richtext", help: model.keys.label("Preview", "view.preview"), isActive: model.showPreview) {
                 model.showPreview.toggle()
             }
-            // Live editing (the breadcrumb's Source/Live switch): lit while on, again: source.
-            ActivityItem(icon: "text.viewfinder",
-                         help: model.keys.label(model.settings.liveMode ? "Source Mode" : "Live Editing", "view.liveMode"),
-                         isActive: model.settings.liveMode) {
-                model.toggleLiveMode()
-            }
             ActivityItem(icon: "rectangle.stack", help: "Terminals of all workspaces",
                          isActive: model.showSidebar && model.sidebarMode == .terminals,
                          badge: model.terminals.attentionCount, badgeNoun: ("wants attention", "want attention")) {

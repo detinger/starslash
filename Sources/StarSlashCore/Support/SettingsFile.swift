@@ -110,9 +110,6 @@ public enum SettingsCatalog {
               "Marks misspelled words in prose (Croatian and English are told apart).", .bool, .bool(true)),
         .init("editor.lineNumbers", "Editor", "Show line numbers",
               "Numbers each line of the file in the margin left of the text.", .bool, .bool(false)),
-        .init("editor.liveMode", "Editor", "Live editing",
-              "Shows Markdown as it reads: markup hides on the lines without the caret. The text itself is not changed.",
-              .bool, .bool(false)),
         .init("editor.autosave", "Editor", "Autosave",
               "Saves 1.5 s after typing stops, in the background and on close or quit instead of asking.",
               .bool, .bool(true)),
@@ -157,6 +154,12 @@ public struct SettingsIssue: Equatable, Sendable, CustomStringConvertible {
 public struct SettingsFile: Equatable, Sendable {
     public static let fileName = "settings.json"
 
+    /// Settings the app had and no longer has: a file that still holds one is read without a word
+    /// about it, and the next write leaves it out.
+    public static let retired: Set<String> = [
+        "editor.liveMode",  // Live editing, removed 2026-12-14
+    ]
+
     /// Values that differ from the defaults.
     public private(set) var values: [String: SettingValue] = [:]
     /// Entries that are not settings (an unknown key, a wrong value), kept as they were written so
@@ -198,7 +201,7 @@ public struct SettingsFile: Equatable, Sendable {
         guard let entries = object as? [String: Any] else { throw CocoaError(.fileReadCorruptFile) }
         var file = SettingsFile()
         var issues: [SettingsIssue] = []
-        for (key, raw) in entries {
+        for (key, raw) in entries where !SettingsCatalog.retired.contains(key) {
             guard let definition = SettingsCatalog.definition(key) else {
                 issues.append(.init(key: key, problem: "not a setting; it is left in the file"))
                 file.others[key] = KeptJSON(raw)

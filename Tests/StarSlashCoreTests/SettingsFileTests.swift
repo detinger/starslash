@@ -31,6 +31,21 @@ import Testing
         #expect(file["no.such.key"] == nil)
     }
 
+    @Test func aRetiredSettingIsDroppedWithoutAWord() throws {
+        var (file, issues, _) = try decode("""
+        {"editor.liveMode": true, "editor.fontSize": 18}
+        """)
+        #expect(issues.isEmpty)
+        #expect(file["editor.liveMode"] == nil)
+        file.set(.number(20), for: "editor.fontSize")
+        let rewritten = try JSONSerialization.jsonObject(with: file.encoded()) as? [String: Any]
+        #expect(rewritten?.keys.sorted() == ["editor.fontSize"])
+    }
+
+    @Test func retiredSettingsAreNotInTheCatalog() {
+        for key in SettingsCatalog.retired { #expect(SettingsCatalog.definition(key) == nil, "\(key)") }
+    }
+
     @Test func badEntriesAreListedAndKept() throws {
         let (file, issues, _) = try decode("""
         {
@@ -136,9 +151,9 @@ import Testing
     }
 
     @Test func changesAreCheckedAllTogether() {
-        let fine = SettingsChange.check(["editor.fontSize": .number(40), "editor.liveMode": .bool(true)])
+        let fine = SettingsChange.check(["editor.fontSize": .number(40), "editor.lineNumbers": .bool(true)])
         #expect(fine.problems.isEmpty)
-        #expect(fine.values == ["editor.fontSize": .number(32), "editor.liveMode": .bool(true)])
+        #expect(fine.values == ["editor.fontSize": .number(32), "editor.lineNumbers": .bool(true)])
         #expect(fine.notes == ["editor.fontSize takes 10–32; 32 is used"])
 
         let bad = SettingsChange.check(["editor.fontSize": .text("big"), "terminal.cursorStyle": .text("beam"),

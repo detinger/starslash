@@ -113,7 +113,7 @@ enum DebugSnapshot {
                         let model = WorkspaceModel.shared
                         model.undoAgentChange()
                         let state = "agent undo: \(model.agentChanges.count) left; fontSize \(model.settings.editorFontSize), "
-                            + "liveMode \(model.settings.liveMode), arrangements \(model.arrangements.map(\.name)), "
+                            + "lineNumbers \(model.settings.lineNumbers), arrangements \(model.arrangements.map(\.name)), "
                             + "sidebar \(model.showSidebar) \(model.sidebarMode), preview \(model.showPreview)\n"
                         FileHandle.standardError.write(Data(state.utf8))
                     }

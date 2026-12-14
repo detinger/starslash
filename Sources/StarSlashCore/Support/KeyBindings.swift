@@ -331,7 +331,6 @@ extension KeyCommand {
             .init("view.preview", "Show/Hide Preview", .view, C("v", shiftCmd)),
             .init("view.previewWithPandoc", "Preview with Pandoc", .view, nil),
             .init("view.lineNumbers", "Show/Hide Line Numbers", .view, nil),
-            .init("view.liveMode", "Live Editing/Source", .view, nil),
             .init("view.outline", "Outline", .view, C("o", shiftCmd)),
             .init("view.terminal", "Show/Hide Terminal", .view, C("`", ctrl)),
             .init("view.newTerminal", "New Terminal", .view, C("`", [.control, .shift])),

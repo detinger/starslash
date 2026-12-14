@@ -22,8 +22,6 @@ final class MarkdownTextView: NSTextView {
 
     /// ⌘-click: follows the link at this character index; false when there is none.
     var linkClickHandler: ((Int) -> Bool)?
-    /// A plain click at this point (live mode's check boxes); true when it was taken.
-    var liveClickHandler: ((NSPoint) -> Bool)?
     /// Loads another document's headings before the list opens after `file.md#`.
     var prepareLinkCompletions: ((MarkdownLinks.DestinationContext) async -> Void)?
 
@@ -202,10 +200,6 @@ final class MarkdownTextView: NSTextView {
     // MARK: Following links
 
     override func mouseDown(with event: NSEvent) {
-        if event.modifierFlags.intersection([.command, .shift, .option, .control]).isEmpty, event.clickCount == 1,
-           !hasMarkedText(), liveClickHandler?(convert(event.locationInWindow, from: nil)) == true {
-            return
-        }
         if event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command, event.clickCount == 1,
            let window, !hasMarkedText() {
             let screenPoint = window.convertPoint(toScreen: event.locationInWindow)

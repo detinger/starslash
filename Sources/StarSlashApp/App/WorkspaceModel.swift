@@ -1740,10 +1740,6 @@ final class WorkspaceModel {
         settings.lineNumbers.toggle()
     }
 
-    func toggleLiveMode() {
-        settings.liveMode.toggle()
-    }
-
     /// The app wrote `url` itself (settings.json): a tab showing it reads it again, as it would
     /// after another program's change (a tab with unsaved edits shows the conflict instead).
     private func fileWasWritten(_ url: URL) {
@@ -1790,7 +1786,6 @@ final class WorkspaceModel {
         SessionEditor.maxColumnWidth = CGFloat(settings.editorColumnWidth * zoom)
         EditorRegistry.spellChecking = settings.spellChecking
         EditorRegistry.lineNumbers = settings.lineNumbers
-        EditorRegistry.liveMode = settings.liveMode
         editors.applySettings()
         preview.zoom = CGFloat(zoom)
         preview.monospaced = settings.previewMonospaced

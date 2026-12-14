@@ -77,7 +77,6 @@ struct GeneralSettings: View {
                 }
                 Toggle("Check spelling while typing", isOn: $settings.spellChecking)
                 Toggle("Show line numbers", isOn: $settings.lineNumbers)
-                Toggle("Live editing", isOn: $settings.liveMode)
                 LabeledContent("Croatian spelling") {
                     if Self.hasCroatianSpelling {
                         Text("Installed").foregroundStyle(.secondary)

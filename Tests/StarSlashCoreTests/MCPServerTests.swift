@@ -160,11 +160,11 @@ import Testing
         #expect(!list.isError && list.text[0].contains("\"file\" : \"/support/settings.json\""))
         #expect(list.text[0].contains("\"key\" : \"editor.fontSize\"") && list.text[0].contains("\"allowed\" : \"10–32\""))
 
-        let changed = try tool(app.server, "change_settings", ["settings": ["editor.fontSize": 40, "editor.liveMode": true]])
+        let changed = try tool(app.server, "change_settings", ["settings": ["editor.fontSize": 40, "editor.lineNumbers": true]])
         #expect(!changed.isError && changed.text[0].contains("undo"))
         // Brought into range before it is sent; the app checks again.
         #expect(app.commands.last == AppCommand(action: .changeSettings,
-                                                settings: ["editor.fontSize": .number(32), "editor.liveMode": .bool(true)]))
+                                                settings: ["editor.fontSize": .number(32), "editor.lineNumbers": .bool(true)]))
 
         // Refused before reaching the app, the whole change: an unknown key, a wrong kind, null.
         let refused = try tool(app.server, "change_settings", ["settings": ["editor.fontSize": 18, "editor.lineNumbers": "yes"]])
