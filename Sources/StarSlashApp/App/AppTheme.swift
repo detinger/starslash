@@ -98,7 +98,9 @@ enum AppTheme {
     /// Obsidianite is dark only; the macOS skin follows the system's Light/Dark setting.
     @MainActor
     static func applyAppearance() {
-        NSApp.appearance = skin == .obsidianite ? NSAppearance(named: .darkAqua) : nil
+        // Not before NSApplication exists; applicationDidFinishLaunching applies it again.
+        guard let app = NSApp else { return }
+        app.appearance = skin == .obsidianite ? NSAppearance(named: .darkAqua) : nil
     }
 }
 

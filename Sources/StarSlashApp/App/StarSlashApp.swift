@@ -5,13 +5,9 @@ import SwiftUI
 @main
 struct StarSlashApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
-    @State private var model: WorkspaceModel
-
-    init() {
-        // Before the model reads its defaults.
-        DefaultsMigration.run()
-        _model = State(initialValue: WorkspaceModel.shared)
-    }
+    // Made when SwiftUI first needs it (State's initial value for an @Observable class is taken
+    // lazily), after NSApplication exists: the model's settings may set NSApp.appearance.
+    @State private var model = WorkspaceModel.shared
 
     var body: some Scene {
         Window(Branding.productName, id: "main") {

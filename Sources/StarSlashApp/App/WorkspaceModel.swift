@@ -29,7 +29,12 @@ struct OutputLine: Identifiable {
 @MainActor
 @Observable
 final class WorkspaceModel {
-    static let shared = WorkspaceModel()
+    /// The earlier bundle identifier's defaults are copied first (ADR 0011): the model's
+    /// properties read them as it is made, whoever asks for it first.
+    static let shared: WorkspaceModel = {
+        DefaultsMigration.run()
+        return WorkspaceModel()
+    }()
 
     /// The shown workspace's folders.
     private(set) var roots: [URL] = []
